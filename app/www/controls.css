@@ -30,8 +30,11 @@ body[data-control-frame] .control-restart {
   position:fixed!important;left:max(8px,env(safe-area-inset-left))!important;top:max(0px,env(safe-area-inset-top))!important;
   right:auto!important;bottom:auto!important;transform:none!important;z-index:60;
 }
+/* The middle of the safe area: the page's middle unless one side has an inset (the folded iPhone Duo's camera
+   column), so the disc and the end lines stay centered under the board there. */
+body[data-control-frame] {--control-center:calc(50% + (env(safe-area-inset-left) - env(safe-area-inset-right)) / 2);}
 body[data-control-frame] .control-completion {
-  position:fixed!important;left:var(--control-next-left,50%)!important;right:auto!important;top:auto!important;bottom:var(--control-next-bottom,max(64px,calc(env(safe-area-inset-bottom) + 64px)))!important;
+  position:fixed!important;left:var(--control-next-left,var(--control-center))!important;right:auto!important;top:auto!important;bottom:var(--control-next-bottom,max(64px,calc(env(safe-area-inset-bottom) + 64px)))!important;
   transform:translateX(-50%)!important;z-index:50;
 }
 body[data-control-frame] .control-completion:not(button) {width:max-content!important;max-width:calc(100vw - 32px);}
@@ -45,7 +48,7 @@ body[data-control-frame] button.control-completion:not(#control-frame-none) {
   display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;box-shadow:none!important;
   background:var(--ink,CanvasText)!important;color:var(--bg,Canvas)!important;opacity:1;
   /* Centred by its own half width, not a transform, so it grows in about its centre. */
-  left:calc(var(--control-next-left,50%) - 32px)!important;transform:none!important;
+  left:calc(var(--control-next-left,var(--control-center)) - 32px)!important;transform:none!important;
   animation:control-next-in .2s ease-out both;
 }
 body[data-control-frame] button.control-completion:not(#control-frame-none) svg {width:30px!important;height:30px!important;stroke:currentColor!important;}
@@ -70,14 +73,14 @@ html[data-motion="reduce"] body[data-control-frame] button.control-completion:no
    frame.js sets data-end-line="top" and the lines stand under the readout.
    The game keeps its own type and color. */
 body[data-control-frame] .control-end-line {
-  position:fixed!important;top:auto!important;right:auto!important;left:var(--control-next-left,50%)!important;
+  position:fixed!important;top:auto!important;right:auto!important;left:var(--control-next-left,var(--control-center))!important;
   bottom:calc(var(--control-next-bottom,max(64px,calc(env(safe-area-inset-bottom) + 64px))) + 72px + var(--control-end-shift,0px))!important;
   transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100vw - 32px)!important;margin:0!important;
   text-align:center;white-space:normal;z-index:50;pointer-events:none;
 }
 body[data-control-frame] .control-end-line[hidden] {display:none!important;}
 body[data-control-frame][data-end-line="top"] .control-end-line {
-  top:calc(var(--control-end-top,16px) + var(--control-end-drop,0px))!important;bottom:auto!important;left:var(--control-end-left,50%)!important;
+  top:calc(var(--control-end-top,16px) + var(--control-end-drop,0px))!important;bottom:auto!important;left:var(--control-end-left,var(--control-center))!important;
 }
 body[data-control-frame] .control-sheet button {min-width:44px;min-height:44px;}
 body[data-control-frame] .control-sheet .modal-content {box-sizing:border-box;max-height:calc(100dvh - 16px);overflow:auto;}
