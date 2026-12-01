@@ -1,5 +1,20 @@
 # Device checks
 
+## 2026-12-01: App Store cross-links (iOS shell)
+
+In the iOS app the "All games" link in the Settings and Help footers becomes "More games:"
+with links to my other games that are live on the App Store (Slant, Notan, Hexsweeper,
+minus this one). A tap opens the game if it is installed, through its link scheme, and its
+App Store page if not. This app registers its own scheme in Info.plist so the others can
+open it. The list is `OtherGames.all` in `ios/App/App/AppDelegate.swift`; a game is added
+there, in every shell, once it is live. Android keeps the web link.
+
+| Check | Result |
+|---|---|
+| Footer, folded Duo simulator | Seen in Weaves: "More games: Slant, Notan, Hexsweeper · lukesteuber.com" |
+| Tap with the other game installed | Weaves to Slant: Slant opened |
+| Tap with the other game not installed | Not checked (the simulator has no App Store) |
+
 ## 2026-11-30 late night: the folded front screen is used in full (shell change)
 
 Direction, 2026-11-30: on the folded iPhone Duo the game uses the whole front screen,

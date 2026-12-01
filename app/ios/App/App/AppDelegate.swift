@@ -54,6 +54,7 @@ class NotanBridgeViewController: CAPBridgeViewController {
         guard let webView = webView else { return }
         watchHinge()
         watchFrontColumn()
+        linkOtherGames()
         webView.isOpaque = false
         webView.backgroundColor = .systemBackground
         webView.scrollView.backgroundColor = .systemBackground
@@ -144,6 +145,46 @@ class NotanBridgeViewController: CAPBridgeViewController {
             """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
     }
 
+    /// The page's "All games" link goes to the web index. In the app it becomes links to
+    /// my other games that are live on the App Store: a tap opens the game if it is
+    /// installed (its own link scheme), and its App Store page if not.
+    private func linkOtherGames() {
+        guard let content = webView?.configuration.userContentController else { return }
+        let games = OtherGames.all.filter { $0.scheme != OtherGames.own }
+        guard !games.isEmpty,
+              let data = try? JSONSerialization.data(withJSONObject: games.map { ["name": $0.name, "scheme": $0.scheme, "store": $0.store] }),
+              let json = String(data: data, encoding: .utf8) else { return }
+        content.add(OtherGameOpener(), name: "otherGame")
+        content.addUserScript(WKUserScript(source: """
+            (function () {
+              var games = \(json);
+              function links() {
+                var box = document.createElement('span');
+                box.append('More games: ');
+                games.forEach(function (g, i) {
+                  var a = document.createElement('a');
+                  a.href = g.store; a.textContent = g.name;
+                  a.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    window.webkit.messageHandlers.otherGame.postMessage({ scheme: g.scheme, store: g.store });
+                  });
+                  if (i) box.append(', ');
+                  box.append(a);
+                });
+                return box;
+              }
+              document.querySelectorAll('.sheet-foot a').forEach(function (a) {
+                if (a.textContent.trim() === 'All games') a.replaceWith(links());
+              });
+              document.querySelectorAll('nav.menu-links').forEach(function (nav) {
+                var sep = document.createElement('span');
+                sep.className = 'menu-links-sep'; sep.setAttribute('aria-hidden', 'true'); sep.textContent = '\u{00B7}';
+                nav.prepend(links(), sep);
+              });
+            })();
+            """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+    }
+
     private func tellFrontColumn() {
         let width = Int(frontColumn.rounded())
         webView?.evaluateJavaScript(
@@ -222,5 +263,30 @@ private final class FrontColumnReady: NSObject, WKScriptMessageHandler {
     init(_ ready: @escaping () -> Void) { self.ready = ready }
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         if message.frameInfo.isMainFrame { ready() }
+    }
+}
+
+/// My games that are live on the App Store, for the cross-links. `scheme` is the link
+/// scheme each app registers in its Info.plist; `own` is this app's.
+private enum OtherGames {
+    static let own = "playnotan"
+    static let all: [(name: String, scheme: String, store: String)] = [
+        ("Slant", "playslant", "https://apps.apple.com/app/id6834941283"),
+        ("Notan", "playnotan", "https://apps.apple.com/app/id6834676784"),
+        ("Hexsweeper", "playhexsweeper", "https://apps.apple.com/app/id6768871973"),
+    ]
+}
+
+/// Opens another of my games, or its App Store page when it is not installed. Only the
+/// pairs listed in OtherGames are accepted.
+private final class OtherGameOpener: NSObject, WKScriptMessageHandler {
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        guard message.frameInfo.isMainFrame, let body = message.body as? [String: Any],
+              let scheme = body["scheme"] as? String, let store = body["store"] as? String,
+              OtherGames.all.contains(where: { $0.scheme == scheme && $0.store == store }),
+              let game = URL(string: scheme + "://"), let page = URL(string: store) else { return }
+        UIApplication.shared.open(game, options: [:]) { opened in
+            if !opened { UIApplication.shared.open(page) }
+        }
     }
 }
