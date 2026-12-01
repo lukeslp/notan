@@ -1,1 +1,1 @@
-Press Hint twice to make the hinted move. After a solve, the arrow takes you to the next puzzle, and once you reach the end it takes you back to the first one you haven't solved.
+On the iPhone Duo's front screen, the grid keeps clear of the camera, in line with the controls. You can now choose a puzzle from Settings, and there are small fixes throughout.
