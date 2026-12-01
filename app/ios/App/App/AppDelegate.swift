@@ -72,9 +72,25 @@ class NotanBridgeViewController: CAPBridgeViewController {
 
     override func viewSafeAreaInsetsDidChange() {
         super.viewSafeAreaInsetsDidChange()
+        fillSideInsets()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
             self?.webView?.evaluateJavaScript("dispatchEvent(new Event('resize'))", completionHandler: nil)
         }
+    }
+
+    /// The folded iPhone Duo's front screen reserves a full-height column beside its
+    /// corner camera (about 84 pt of side safe area). The game is meant to use the whole
+    /// screen there, so in portrait the side insets are cancelled and the page sees none:
+    /// the board and the bar center on the window and run to its edges. No other iPhone
+    /// or iPad has a side inset in portrait; landscape keeps its insets (the notch).
+    private func fillSideInsets() {
+        let size = view.bounds.size
+        let now = additionalSafeAreaInsets
+        let left = view.safeAreaInsets.left - now.left
+        let right = view.safeAreaInsets.right - now.right
+        let portrait = size.height > size.width
+        let want = UIEdgeInsets(top: 0, left: portrait ? -left : 0, bottom: 0, right: portrait ? -right : 0)
+        if want != now { additionalSafeAreaInsets = want }
     }
 
     override var prefersStatusBarHidden: Bool { true }

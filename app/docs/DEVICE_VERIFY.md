@@ -1,5 +1,24 @@
 # Device checks
 
+## 2026-11-30 late night: the folded front screen is used in full (shell change)
+
+Direction, 2026-11-30: on the folded iPhone Duo the game uses the whole front screen,
+including the column beside the corner camera, as Mandaza does. The bridge view
+controller now cancels the side safe-area insets in portrait (`fillSideInsets` in
+`ios/App/App/AppDelegate.swift`), so the page sees none: the grid and the bar center on
+the window and run to its edges. This replaces the earlier aim of stopping short of the
+camera column. The game's own side-inset rules (game-riffs PRs 297 and 298) stay in the
+payload and do nothing in the iOS app; the web game in a browser still follows them.
+
+| Check | Result |
+|---|---|
+| Duo folded (outer), simulator, iOS 27.2 | The grid is centered on the full 466 pt width, below the camera; the bar reaches both edges |
+| Duo open (inner), simulator | Unchanged (landscape keeps its insets) |
+| Other iPhones and iPads | No side inset in portrait, so nothing to cancel; not re-run |
+| Physical Duo | Not checked |
+
+Outer-screen store screenshots were not retaken, so they still show the narrower layout.
+
 Checklist for each candidate, then the record of the first run. Taps were
 real input events (`idb ui tap` on the simulators, `adb shell input tap` on
 the emulator), placed by reading the board out of a screenshot and the level
