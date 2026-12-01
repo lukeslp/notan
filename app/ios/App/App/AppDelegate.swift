@@ -53,6 +53,7 @@ class NotanBridgeViewController: CAPBridgeViewController {
         view.backgroundColor = .systemBackground
         guard let webView = webView else { return }
         watchHinge()
+        watchFrontColumn()
         webView.isOpaque = false
         webView.backgroundColor = .systemBackground
         webView.scrollView.backgroundColor = .systemBackground
@@ -69,6 +70,11 @@ class NotanBridgeViewController: CAPBridgeViewController {
         #if DEBUG
         StoreShot.install(on: webView)
         #endif
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        fillScreen()
     }
 
     override func viewSafeAreaInsetsDidChange() {
@@ -103,14 +109,47 @@ class NotanBridgeViewController: CAPBridgeViewController {
     }
 
     private func fillScreen() {
+        // The window's insets are the system's own, whatever this controller has cancelled.
+        guard let system = view.window?.safeAreaInsets else { return }
         let size = view.bounds.size
-        let now = additionalSafeAreaInsets
-        let seen = view.safeAreaInsets          // system insets plus `now`
         let portrait = size.height > size.width
         let sides = portrait || hasHinge
-        let want = UIEdgeInsets(top: 0, left: sides ? now.left - seen.left : 0,
-                                bottom: portrait ? now.bottom - seen.bottom : 0, right: sides ? now.right - seen.right : 0)
-        if want != now { additionalSafeAreaInsets = want }
+        let want = UIEdgeInsets(top: 0, left: sides ? -system.left : 0,
+                                bottom: portrait ? -system.bottom : 0, right: sides ? -system.right : 0)
+        if want != additionalSafeAreaInsets { additionalSafeAreaInsets = want }
+        let column = portrait ? max(system.left, system.right) : 0
+        if column != frontColumn {
+            frontColumn = column
+            tellFrontColumn()
+        }
+    }
+
+    /// The folded Duo's camera sits in the top corner of the column the page now covers.
+    /// Nothing in play reaches it, but a sheet's close button did. The page gets the
+    /// column's width as --front-column and pads sheet headers by it, so the close button
+    /// sits beside the camera, not under it.
+    private var frontColumn: CGFloat = 0
+
+    private func watchFrontColumn() {
+        guard let content = webView?.configuration.userContentController else { return }
+        content.add(FrontColumnReady { [weak self] in self?.tellFrontColumn() }, name: "frontColumn")
+        content.addUserScript(WKUserScript(source: """
+            (function () {
+              var style = document.createElement('style');
+              style.textContent = 'html[data-front-column] .sheet-head{padding-right:calc(var(--front-column) + 4px)!important}'
+                + 'html[data-front-column] .help-overlay{padding-right:var(--front-column)!important}';
+              document.head.appendChild(style);
+              window.webkit.messageHandlers.frontColumn.postMessage('ready');
+            })();
+            """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+    }
+
+    private func tellFrontColumn() {
+        let width = Int(frontColumn.rounded())
+        webView?.evaluateJavaScript(
+            "document.documentElement.style.setProperty('--front-column','\(width)px');"
+            + "document.documentElement.toggleAttribute('data-front-column',\(width > 0));",
+            completionHandler: nil)
     }
 
     override var prefersStatusBarHidden: Bool { true }
@@ -176,3 +215,12 @@ enum StoreShot {
     """
 }
 #endif
+
+/// Calls back when the page says it has loaded and wants the camera column's width.
+private final class FrontColumnReady: NSObject, WKScriptMessageHandler {
+    private let ready: () -> Void
+    init(_ ready: @escaping () -> Void) { self.ready = ready }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.frameInfo.isMainFrame { ready() }
+    }
+}
