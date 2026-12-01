@@ -131,6 +131,8 @@ button { font: inherit; color: inherit; }
 /* ---------- board ---------- */
 .board {
   position: absolute;
+  --safe-left: env(safe-area-inset-left);
+  --safe-right: env(safe-area-inset-right);
   --cell: 32px;
   --f: 13px;
   --cw: 40px;
@@ -392,6 +394,11 @@ dialog.sheet::backdrop { background:var(--scrim); }
 #theme-btn svg { width:20px; height:20px; flex:none; }
 .practice-tools { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; }
 .practice-tools form { margin:0; }
+/* In Settings the actions line up with the headings and rows above them, as every other row does. */
+#settings .practice-tools { justify-content:flex-start; }
+/* An action set straight into the sheet's body, after its sections (the Minimal app adds Collection scores
+   there), keeps a section's distance from the one above. */
+#settings .sheet-body > .text-action { margin-top:20px; }
 .sheet-foot { border-top:1px solid var(--line); padding-top:12px; margin-top:20px; }
 .foot-btn { display:inline-flex; align-items:center; min-height:44px; font:400 16px/1.4 var(--sans); color:var(--sub); text-underline-offset:3px; background:none; border:0; cursor:pointer; }
 .lv-grid { list-style:none; margin:0 0 20px; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(max(44px,calc(40px * var(--zoom))),1fr)); gap:4px; }
@@ -465,3 +472,6 @@ dialog.sheet::backdrop { background:var(--scrim); }
    manipulation on the root stops double-tap zoom page-wide (readouts, gaps
    between controls, sheet backdrops) while pinch zoom still works. */
 html, body { touch-action: manipulation; }
+
+#settings.sheet h3.group { display:block; margin:0 0 8px; color:inherit; font:500 1em/1.4 var(--sans); }
+#settings.sheet h3.access-group { border-top:1px solid var(--line); margin-top:20px; padding-top:20px; }

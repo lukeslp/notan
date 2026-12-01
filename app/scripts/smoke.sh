@@ -24,7 +24,9 @@ green() { printf '\033[32m%s\033[0m\n'  "$*"; }
 gold()  { printf '\033[33m%s\033[0m\n'  "$*"; }
 
 LOG_DIR="$(mktemp -d)"
-trap 'rm -rf "$LOG_DIR"' EXIT
+# macOS /bin/bash 3.2 hands an EXIT trap $?=0 after an unbound-variable error, so
+# the script marks success itself (_done=1) and any other exit counts as a failure.
+trap 'rc=$?; rm -rf "$LOG_DIR"; [ "${_done:-}" = 1 ] || [ "$rc" -ne 0 ] || rc=1; exit "$rc"' EXIT
 
 TOTAL=4
 [ -n "$SOURCE_CHECKOUT" ] && TOTAL=5
@@ -82,7 +84,7 @@ green "  ✓ payload staged into the Android project; no permissions"
 
 # 5. Optional: www/ is exactly what the given game folder exports to.
 if [ -n "$SOURCE_CHECKOUT" ]; then
-    gold "[5/$TOTAL] payload matches $SOURCE_CHECKOUT…"
+    gold "[5/$TOTAL] payload matches ${SOURCE_CHECKOUT}…"
     python3 scripts/export-www.py --source "$SOURCE_CHECKOUT" --out "$LOG_DIR/www" --no-record >/dev/null
     if ! diff -rq "$LOG_DIR/www" www >"$LOG_DIR/diff.log" 2>&1; then
         red "  ✘ www/ differs from what $SOURCE_CHECKOUT exports:"
@@ -93,5 +95,6 @@ if [ -n "$SOURCE_CHECKOUT" ]; then
     green "  ✓ payload matches the game source"
 fi
 
+_done=1
 green ""
 green "smoke: all gates green"

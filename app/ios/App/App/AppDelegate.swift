@@ -57,9 +57,24 @@ class NotanBridgeViewController: CAPBridgeViewController {
         webView.scrollView.backgroundColor = .systemBackground
         webView.scrollView.bounces = false
         webView.scrollView.contentInsetAdjustmentBehavior = .never
+        // The game sizes its grid on load and on `resize`. WKWebView hands the page its
+        // safe-area insets (env(safe-area-inset-*)) after that first fit, with no resize,
+        // so on the folded iPhone Duo the grid could sit under the camera column. One
+        // resize after load, and one whenever the insets change, lets the game refit
+        // (found in Weaves, 2026-11-30).
+        webView.configuration.userContentController.addUserScript(WKUserScript(
+            source: "addEventListener('load',function(){setTimeout(function(){dispatchEvent(new Event('resize'));},250);});",
+            injectionTime: .atDocumentEnd, forMainFrameOnly: true))
         #if DEBUG
         StoreShot.install(on: webView)
         #endif
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            self?.webView?.evaluateJavaScript("dispatchEvent(new Event('resize'))", completionHandler: nil)
+        }
     }
 
     override var prefersStatusBarHidden: Bool { true }
