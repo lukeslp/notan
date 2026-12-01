@@ -19,7 +19,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Same id as iOS; permanent after the first store upload.
         // Keep anything keyed to it reading ${applicationId}, never a literal.
-        versionCode 6
+        versionCode 7
         versionName "1.0.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
