@@ -52,6 +52,7 @@ class NotanBridgeViewController: CAPBridgeViewController {
     override open func capacitorDidLoad() {
         view.backgroundColor = .systemBackground
         guard let webView = webView else { return }
+        watchHinge()
         webView.isOpaque = false
         webView.backgroundColor = .systemBackground
         webView.scrollView.backgroundColor = .systemBackground
@@ -72,24 +73,43 @@ class NotanBridgeViewController: CAPBridgeViewController {
 
     override func viewSafeAreaInsetsDidChange() {
         super.viewSafeAreaInsetsDidChange()
-        fillSideInsets()
+        fillScreen()
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
             self?.webView?.evaluateJavaScript("dispatchEvent(new Event('resize'))", completionHandler: nil)
         }
     }
 
-    /// The folded iPhone Duo's front screen reserves a full-height column beside its
-    /// corner camera (about 84 pt of side safe area). The game is meant to use the whole
-    /// screen there, so in portrait the side insets are cancelled and the page sees none:
-    /// the board and the bar center on the window and run to its edges. No other iPhone
-    /// or iPad has a side inset in portrait; landscape keeps its insets (the notch).
-    private func fillSideInsets() {
+    /// The game uses the whole screen. On an iPhone Duo the folded front screen reserves a
+    /// full-height column beside its corner camera (about 84 pt of side safe area), and the
+    /// open screen a strip beside the status items; every device reserves a band above the
+    /// home indicator. The page pads itself with env(safe-area-inset-*), so those areas
+    /// stayed empty. In portrait the side insets (only the folded Duo has any) and the
+    /// bottom inset are cancelled, so the bar sits at the screen's edge; its buttons are at
+    /// the two ends, clear of the home indicator in the middle. On a device with a hinge
+    /// the side insets are cancelled in landscape too. Landscape keeps its bottom inset
+    /// (the Next button sits mid-screen there, where the home indicator is), a landscape
+    /// iPhone keeps its side insets (the Dynamic Island), and the top inset always stays.
+    private var hasHinge = false
+
+    private func watchHinge() {
+        if #available(iOS 27.1, *) {
+            view.addInteraction(UIHingeInteraction { [weak self] _, update in
+                MainActor.assumeIsolated {
+                    self?.hasHinge = update.hinge != nil
+                    self?.fillScreen()
+                }
+            })
+        }
+    }
+
+    private func fillScreen() {
         let size = view.bounds.size
         let now = additionalSafeAreaInsets
-        let left = view.safeAreaInsets.left - now.left
-        let right = view.safeAreaInsets.right - now.right
+        let seen = view.safeAreaInsets          // system insets plus `now`
         let portrait = size.height > size.width
-        let want = UIEdgeInsets(top: 0, left: portrait ? -left : 0, bottom: 0, right: portrait ? -right : 0)
+        let sides = portrait || hasHinge
+        let want = UIEdgeInsets(top: 0, left: sides ? now.left - seen.left : 0,
+                                bottom: portrait ? now.bottom - seen.bottom : 0, right: sides ? now.right - seen.right : 0)
         if want != now { additionalSafeAreaInsets = want }
     }
 
