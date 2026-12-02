@@ -52,7 +52,9 @@ public class MainActivity extends BridgeActivity {
         bridgeBuilder.addWebViewListener(new WebViewListener() {
             @Override
             public void onPageLoaded(WebView webView) {
-                if (isOwnPage(webView.getUrl())) webView.evaluateJavascript(WATCH_BACKDROP_JS, null);
+                if (!isOwnPage(webView.getUrl())) return;
+                webView.evaluateJavascript(WATCH_BACKDROP_JS, null);
+                webView.evaluateJavascript(OtherGames.script(), null);
             }
         });
         super.onCreate(savedInstanceState);
@@ -60,6 +62,7 @@ public class MainActivity extends BridgeActivity {
         if (getBridge() != null) {
             WebView webView = getBridge().getWebView();
             webView.addJavascriptInterface(new Backdrop(), "NotanShell");
+            webView.addJavascriptInterface(new OtherGames.Bridge(this), "MoreGames");
             // The game draws its own clear area around the board; no overscroll glow.
             webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
             ViewGroup content = findViewById(android.R.id.content);

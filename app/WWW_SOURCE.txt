@@ -6,8 +6,8 @@
 # the three deliberate differences from the web game.
 
 source_repo     https://github.com/lukeslp/notan
-source_commit   e8dce3642d0afcb6ecc09a8622755f726ebd8afe
-upstream        https://github.com/lukeslp/game-riffs notan/ at 69180c2
+source_commit   c21a7f7a1eab8220a1ee33a34be205c86684dbc4
+upstream        https://github.com/lukeslp/game-riffs notan/ at cc9233e
 
 d4a1181bf44be5cf7ba114bd47618295f3ea8d7b6f69ebda4ff15e4c89681fb3  access.js
 4bd9ebdcfc5bc5c3107a43fbc0b8dc72bf38270d836064f48aade89bff556abf  apple-touch-icon.png
@@ -19,10 +19,10 @@ ac4c1715c2ec4b3f76907842b1a006b800baa0d044c561e125ac963e9b82991c  engine.js
 01d285447409c8a588692162439a038b8cbd7871309ee20267b0d2d91c6e8e22  fonts/IBMPlexMono-500.woff2
 db71f8a28ad8501544fb4e7668e3c6d0b731760b6f20de3525ebaeba597f1922  fonts/IBMPlexSans-400.woff2
 7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da  fonts/OFL.txt
-26ef18ca54970ff0ad63c9dd42e7ed086c9ffdaa70adfe65a1a258749edae143  index.html
+24ad46f6a894fcd8ef3fa1f3a16a976c5adb222ccbd745b27f7a30747235498f  index.html
 9a645179538a883150b68f88da110c51441dbaef078de24db65406400a178adc  levels.js
 9fce09d00fadcf298178194e2710196f4fa8e81f8fc116a942c92694a66eb2b8  notan.css
-cd023c2d6dcb8242b5d3a076b6897d5253d1f5e69fe220bf97e1e83f6ca11db4  notan.js
+7d0cffa148add5122e3e3c63c4e05a774b306f8d06f4ea1a6e771b0a589864a5  notan.js
 79dec54ec81f9bdce35179774a559483af68e9d0f5cbf419891dbf34293aa271  og.png
 94f8a0feee32c574bc54c272915702f5e5e0febdc3253d74d13c6b28521d054e  paint-input.js
 d62381d9918ab9db4b2a018dc885ff8d718844034b01332624e596d7adae436d  plus-levels.js
