@@ -13,6 +13,10 @@
   const KEY = 'ink.v1'; // the game was called Ink until 2026-10-04; the key stays so progress carries over
   const HOLD_MS = 380, DOUBLE_MS = 300;
   const $ = (s) => document.querySelector(s);
+  // Play counts for the web page's counter, which only the web page loads: solves and restarts, by board.
+  // A Quick play board counts under its size, never its seed, so the rows stay few. The apps load no counter.
+  function tally(name){try{window.goatcounter&&window.goatcounter.count&&window.goatcounter.count({path:'notan/'+name,title:'Notan '+name,event:true});}catch(_){}}
+  const boardName = (p) => (p.endless ? 'endless/' + p.size : p.id);
 
   /* ---------- one home for progress ----------
    * The game is served from three addresses and a browser keeps a separate save
@@ -569,13 +573,14 @@
   function startOver() {
     clearTimeout(finishTimer);
     S.lastTap = null;
-    if (S.solved) { open(S.puz); announce(label(S.puz) + ' again'); return; }
+    if (S.solved) { tally('restart/' + boardName(S.puz)); open(S.puz); announce(label(S.puz) + ' again'); return; }
     clearHint();
     painter.cancel();
     const previousLocks = {row:S.locks.row.slice(),col:S.locks.col.slice()};
     const hadLocks = S.locks.row.some(Boolean) || S.locks.col.some(Boolean);
     S.locks.row.fill(false); S.locks.col.fill(false);
     if (!S.cells.some((v) => v) && !hadLocks) { announce('The board is already blank'); return; }
+    if (S.cells.some((v) => v)) tally('restart/' + boardName(S.puz));
     const snapshot = Int8Array.from(S.cells);
     snapshot.locks = previousLocks;
     pushUndo(snapshot);
@@ -698,7 +703,7 @@
     // Every level and New Game+ level solved: said once, on the solve that does it.
     // It counts the New Game+ levels solved since the campaign (`ink.plus.v1`), so the twenty start fresh.
     const all = RAMP.length + PLUS.length, whole = () => rampDone() && plusDone() === PLUS.length, had = whole();
-    if (!quiet) countPlus(p);
+    if (!quiet) { countPlus(p); tally('solve/' + boardName(p)); }
     if (p.endless) {
       save.endless = { size: p.size, seed: newSeed(), c: '', t: 0 };
     } else {

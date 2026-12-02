@@ -178,6 +178,23 @@ eq(await p.evaluate(()=>[document.querySelector('#plus-title').textContent,docum
 // +k / 20 fits the HUD on a 320 px phone, clear of the restart button, up to zoom 130.
 for(const zoom of [100,130]){const {p,c}=await open({save:done,query:'?plus=12',width:320,height:640,zoom});await p.evaluate(v=>localStorage.setItem('ink.plus.v1',v),JSON.stringify({version:1,wins:888,held:'',set:PIDS.slice(0,17)}));await p.reload();await p.waitForFunction(()=>window.__notan);
 const r=await p.locator('.hud').boundingBox(),q=await p.locator('#control-restart').boundingBox();eq(await hudText(p),'+17 / 20','the level reads +17 / 20');ok(r.x>=q.x+q.width-1&&r.x+r.width<=320,'the HUD fits 320 px at zoom '+zoom+' ('+Math.round(r.x)+'–'+Math.round(r.x+r.width)+')');await p.screenshot({path:path.join(out,'hud-320-'+zoom+'.png')});await c.close();}
+// Play counts for the web page's counter: one event per fresh solve and per restart that clears a board, named by
+// level id, New Game+ id or Quick play size (never a seed). The counter is a stub here and its host answers empty.
+{
+const counted=async(query,save={})=>{const c=await b.newContext({viewport:{width:390,height:844},hasTouch:true,reducedMotion:'reduce'});await c.route('https://stats.dr.eamer.dev/**',r=>r.fulfill({body:''}));const p=await c.newPage();p.on('pageerror',e=>results.errors.push(e.message));await p.addInitScript(save=>{window.__tallies=[];window.goatcounter={count:o=>window.__tallies.push(o)};if(!sessionStorage.getItem('fixture')){localStorage.setItem('ink.v1',JSON.stringify({zoom:100,theme:'dark',...save}));sessionStorage.setItem('fixture','yes')}},save);await p.goto(base+query);await p.waitForFunction(()=>window.__notan);return{p,c}};
+const sent=p=>p.evaluate(()=>window.__tallies.map(o=>o.path));
+{const {p,c}=await counted('?level=2');eq(await sent(p),[],'opening a level counts nothing');
+await reset(p);eq(await sent(p),[],'restarting a blank board counts nothing');
+await p.locator('#grid .cell').first().click();await reset(p);eq(await sent(p),['notan/restart/cup'],'restarting a begun board counts once, by level id');
+await solveNow(p);await p.waitForTimeout(400);eq(await p.evaluate(()=>window.__tallies.slice(1)),[{path:'notan/solve/cup',title:'Notan solve/cup',event:true}],'a fresh solve counts once, as an event');
+const sol=await p.evaluate(()=>Array.from(__notan.S.puz.sol).join(''));
+await reset(p);eq(await sent(p),['notan/restart/cup','notan/solve/cup','notan/restart/cup'],'playing a solved level again counts as a restart');await c.close();
+// A board saved solved (the page closed inside the double-tap wait) reopens solved and counts nothing.
+const again=await counted('?level=2',{boards:{cup:{c:sol,t:5}},at:'cup'});await again.p.waitForFunction(()=>__notan.S.solved);eq(await sent(again.p),[],'reopening a solved board counts nothing');await again.c.close();}
+{const {p,c}=await counted('?plus=1',done);await solveNow(p);eq(await sent(p),['notan/solve/plus-submarine'],'a New Game+ solve counts by its level id');await c.close();}
+{const {p,c}=await counted('?endless=5&seed=81051');await solveNow(p);await p.locator('#next-btn').click();ok(await p.evaluate(()=>__notan.S.puz.seed!==81051),'Next deals a new Quick play board');
+await solveNow(p);await reset(p);eq(await sent(p),['notan/solve/endless/5','notan/solve/endless/5','notan/restart/endless/5'],'Quick play counts by size, never by seed');await c.close();}
+}
 }
 eq(results.errors,[],'no page errors');results.checks=checks;fs.writeFileSync(path.join(out,'verification.json'),JSON.stringify(results,null,2));console.log('PASS',checks,'checks;',results.geometry.length,'sheet states');
 }catch(e){fs.writeFileSync(path.join(out,'failure.json'),JSON.stringify({checks,error:e.stack,...results},null,2));throw e}finally{await b.close();server.close()}})().catch(e=>{console.error(e);process.exit(1)});
