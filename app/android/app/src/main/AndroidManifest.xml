@@ -16,6 +16,18 @@
 
          Backup is off: progress stays on the device (see README, "Decisions
          for the owner"). -->
+    <!-- More games (OtherGames.java): Android 11 and later only say whether these are installed
+         when they are listed here. -->
+    <queries>
+        <package android:name="com.oneimpossiblethingatatime.slant" />
+        <package android:name="app.hexodus.ios" />
+        <package android:name="app.hexodus.hexsweeper" />
+        <package android:name="com.oneimpossiblethingatatime.weaves" />
+        <package android:name="com.oneimpossiblethingatatime.akari" />
+        <package android:name="com.oneimpossiblethingatatime.towers" />
+        <package android:name="com.oneimpossiblethingatatime.cast" />
+    </queries>
+
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
