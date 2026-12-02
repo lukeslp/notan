@@ -19,7 +19,7 @@
 # never painted), or the wrong theme for its scene, and when the app did not
 # log the scene. Kept shots are flattened to opaque RGB, as App Store Connect
 # wants. Build the app with:
-#   pnpm install && npx cap sync ios
+#   pnpm install && pnpm cap:sync:ios
 #   cd ios/App && xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
 #     -destination "id=<udid>" -derivedDataPath /tmp/notan-dd CODE_SIGNING_ALLOWED=NO build
 #   # App: /tmp/notan-dd/Build/Products/Debug-iphonesimulator/App.app
