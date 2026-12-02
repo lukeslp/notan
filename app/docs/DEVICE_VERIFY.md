@@ -7,7 +7,7 @@ with links to my other games that are live on the App Store (Slant, Notan, Hexsw
 minus this one). A tap opens the game if it is installed, through its link scheme, and its
 App Store page if not. This app registers its own scheme in Info.plist so the others can
 open it. The list is `OtherGames.all` in `ios/App/App/AppDelegate.swift`; a game is added
-there, in every shell, once it is live. Android keeps the web link.
+there, in every shell, once it is live. This check predates the Android links added in 1.0.3 (8).
 
 | Check | Result |
 |---|---|
@@ -56,8 +56,8 @@ pictures out of `levels.js`; no page script was injected to solve anything.
 ## 2026-11-13, payload 2f7dd46 (game-riffs a402c74), debug builds
 
 Simulators: iOS 26.5 runtime (the iOS 27.2 runtime dropped out of
-CoreSimulator mid-session on napoleon, so 26.5 was used). Emulator:
-`LocalType_Phone` AVD (Pixel 6, API 36.1), started `-read-only`; small-phone
+CoreSimulator mid-session, so 26.5 was used). Emulator:
+a Pixel 6 AVD (API 36.1), started `-read-only`; small-phone
 and tablet sizes were set with `wm size` / `wm density`.
 
 | Check | iPhone 17 Pro Max | iPhone SE (3rd gen) | iPad Pro 13" | Android phone |
@@ -90,5 +90,5 @@ Re-export after game-riffs PRs 143 and 144 (Erase progress wording;
 Max simulator (iOS 26.5) and the API 36 emulator: levels 1–3 solved by taps
 on each, a square filled on level 4, the app killed (iOS terminate; Android
 force-stop two seconds after the tap) and relaunched: level 4 came back with
-the square filled on both. `smoke.sh --with-source ~/workspace/game-riffs/notan`
+the square filled on both. `smoke.sh --with-source ..`
 green.

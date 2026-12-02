@@ -34,5 +34,6 @@ if [ "$(uname -s)" = "Darwin" ]; then
 fi
 
 cd "$REPO_ROOT"
+python3 scripts/export-www.py
 pnpm exec cap sync android
 exec ./android/gradlew --project-dir android "$TASK"

@@ -62,12 +62,18 @@ game deals and the ones old share links open) with a solver that shares no code 
 each board must have exactly one answer, the stored picture, that line logic reaches without a guess.
 
 ```
-npm i -D playwright-core && npx playwright install chromium
 node test-ui.cjs
 ```
 
-This plays the page in Chromium at phone and desktop sizes, in light and dark. Set `PLAYWRIGHT` or
-`CHROME` to use a different copy of either.
+This plays the page in Chromium at phone and desktop sizes, in light and dark, and runs axe
+accessibility checks. It needs `playwright-core` and `axe-core` available to Node, plus the
+Chromium revision expected by that Playwright installation. These test dependencies are not
+currently declared or locked in this repository. The game itself needs neither package.
+
+The test resolves both packages through Node and uses Playwright's default browser location.
+Set `CHROME` to an installed Chromium executable, `PLAYWRIGHT` to a Playwright module path,
+or `AXE` to an `axe.min.js` file to override those defaults. `EVIDENCE` sets the output folder;
+the default is `notan-verification` in the system temporary directory.
 
 ## Saves
 

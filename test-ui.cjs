@@ -1,9 +1,10 @@
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict');
-const {chromium}=require(process.env.PLAYWRIGHT||'/home/coolhand/projects/spectre/node_modules/playwright-core');
+const {chromium}=require(process.env.PLAYWRIGHT||'playwright-core');
+const axePath=process.env.AXE||require.resolve('axe-core/axe.min.js');
 const out=process.env.EVIDENCE||path.join(require('os').tmpdir(),'notan-verification'),root=process.env.CANDIDATE||__dirname;fs.mkdirSync(out,{recursive:true});
 const server=http.createServer((req,res)=>{const f=path.join(root,new URL(req.url,'http://local').pathname.replace(/\/$/,'/index.html'));if(!f.startsWith(root)||!fs.existsSync(f)){res.writeHead(404);res.end();return}res.setHeader('Content-Type',({'.html':'text/html','.js':'text/javascript','.css':'text/css','.woff2':'font/woff2'})[path.extname(f)]||'application/octet-stream');res.end(fs.readFileSync(f));});
 let checks=0;const results={geometry:[],errors:[],checks:0};const ok=(v,msg)=>{assert.ok(v,msg);checks++};const eq=(a,b,msg)=>{assert.deepEqual(a,b,msg);checks++};
-(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=process.env.BASE||'http://127.0.0.1:'+server.address().port+'/';const b=await chromium.launch({executablePath:process.env.CHROME||'/home/coolhand/.cache/ms-playwright/chromium_headless_shell-1234/chrome-headless-shell-linux64/chrome-headless-shell',args:['--no-sandbox']});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=process.env.BASE||'http://127.0.0.1:'+server.address().port+'/';const b=await chromium.launch({executablePath:process.env.CHROME||chromium.executablePath(),args:['--no-sandbox']});
 async function open({width=390,height=844,zoom=100,theme='dark',save,clock=false,query='?endless=5&seed=81051',primary}={}){const c=await b.newContext({viewport:{width,height},colorScheme:theme,hasTouch:true,reducedMotion:'reduce'});await c.route('https://stats.dr.eamer.dev/**',r=>r.fulfill({body:''}));const p=await c.newPage();p.on('pageerror',e=>results.errors.push(e.message));await p.addInitScript(({zoom,theme,save,primary})=>{if(!sessionStorage.getItem('fixture')){if(primary)localStorage.setItem('ink.v1',JSON.stringify(primary));else localStorage.setItem('ink.v1',JSON.stringify({zoom,theme,...save}));sessionStorage.setItem('fixture','yes')}},{zoom,theme,save,primary});if(clock)await p.clock.install();await p.goto(base+query);await p.waitForFunction(()=>window.__notan);await p.evaluate(()=>document.fonts.ready);return{p,c};}
 const cells=p=>p.evaluate(()=>Array.from(__notan.S.cells));
 async function reset(p){await p.locator('#settings-btn').click();await p.locator('#reset-level').click();}
@@ -75,7 +76,7 @@ for(const id of ['settings','help','levels']){
  await p.locator('#'+id+' .sheet-body').evaluate(n=>n.scrollTop=0);
  if((width===390||width===1280)&&zoom===100)await p.screenshot({path:path.join(out,id+'-'+width+'-'+theme+'.png')});
  results.geometry.push({width,height,zoom,theme,id,...m});
- if(zoom===100&&width===390){await p.addScriptTag({path:process.env.AXE||'/home/coolhand/projects/inclusion-economics/node_modules/.pnpm/axe-core@4.13.0/node_modules/axe-core/axe.min.js'});const axe=await p.evaluate(async()=>{const r=await axe.run(document.querySelector('dialog[open]'));return r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))});eq(axe,[],'axe '+id);}
+ if(zoom===100&&width===390){await p.addScriptTag({path:axePath});const axe=await p.evaluate(async()=>{const r=await axe.run(document.querySelector('dialog[open]'));return r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>n.target)}))});eq(axe,[],'axe '+id);}
  await p.locator('#'+id+' .sheet-x').click();eq(await p.locator('dialog[open]').count(),0,'Close dismisses');
 }
 await c.close();}

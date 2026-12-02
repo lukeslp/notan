@@ -7,7 +7,7 @@
 #   scripts/smoke.sh --with-source DIR     # also regenerate www/ from a Notan
 #                                          # game folder and diff (for example
 #                                          # .. at the recorded commit, or
-#                                          # ~/workspace/game-riffs/notan)
+#                                          # /path/to/game-source)
 
 set -euo pipefail
 
@@ -31,6 +31,9 @@ trap 'rc=$?; rm -rf "$LOG_DIR"; [ "${_done:-}" = 1 ] || [ "$rc" -ne 0 ] || rc=1;
 TOTAL=4
 [ -n "$SOURCE_CHECKOUT" ] && TOTAL=5
 gold "── smoke: notan app at $(git rev-parse --short HEAD 2>/dev/null || echo 'no-git') ──"
+
+# Regenerate before syncing so a fresh checkout needs no committed payload.
+python3 scripts/export-www.py
 
 # 1. www/ matches the checksums recorded when it was exported.
 gold "[1/$TOTAL] payload integrity…"
@@ -64,16 +67,16 @@ fi
 green "  ✓ no analytics, bundle-only CSP, nothing remote"
 
 # 3. Capacitor can stage the iOS project.
-gold "[3/$TOTAL] npx cap sync ios…"
-if ! npx cap sync ios >"$LOG_DIR/ios.log" 2>&1; then
+gold "[3/$TOTAL] pnpm exec cap sync ios…"
+if ! pnpm exec cap sync ios >"$LOG_DIR/ios.log" 2>&1; then
     red "  ✘ cap sync ios failed"; tail -20 "$LOG_DIR/ios.log" >&2; exit 1
 fi
 [ -f ios/App/App/public/index.html ] || { red "  ✘ ios/App/App/public/index.html missing after sync"; exit 1; }
 green "  ✓ payload staged into the iOS project"
 
 # 4. Capacitor can stage Android, and the manifest asks for no permission.
-gold "[4/$TOTAL] npx cap sync android…"
-if ! npx cap sync android >"$LOG_DIR/android.log" 2>&1; then
+gold "[4/$TOTAL] pnpm exec cap sync android…"
+if ! pnpm exec cap sync android >"$LOG_DIR/android.log" 2>&1; then
     red "  ✘ cap sync android failed"; tail -20 "$LOG_DIR/android.log" >&2; exit 1
 fi
 [ -f android/app/src/main/assets/public/index.html ] || { red "  ✘ Android public/index.html missing after sync"; exit 1; }
