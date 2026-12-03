@@ -1,9 +1,9 @@
 import UIKit
 import Capacitor
-#if DEBUG
-import WebKit
 import SwiftUI
 import StoreKit
+#if DEBUG
+import WebKit
 #endif
 
 @UIApplicationMain
