@@ -1,4 +1,4 @@
-/* Gaze bridge client. By Luke Steuber.
+/* Gaze bridge client.
    Reads an eye tracker's gaze from the gaze bridge (gaze-bridge/PROTOCOL.md)
    on 127.0.0.1 and hands each sample to the page in its own viewport pixels
    and on its own clock. The mapping parts are pure, for the tests; the

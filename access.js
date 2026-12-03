@@ -1,4 +1,4 @@
-/* Gaze core: reading a face and turning a look into a choice. By Luke Steuber.
+/* Gaze core: reading a face and turning a look into a choice.
    The one copy of the gaze math every game uses: the camera games' gaze.js
    files and Look and hold in the shared control frame are generated from this
    file by tools/sync-gaze.py and tools/apply-control-frame.py (never edit
@@ -231,7 +231,7 @@
   return { clamp, oneEuro, dwell, MESH, headPose, landmarkPose, irisOffset, lookAngles, SPOTS, headCalibration, headMap, eyesCalibration, eyesMap, recentre, typical, stillness, validCalibration, current };
 });
 
-/* The camera: MediaPipe's Face Landmarker on the front camera. By Luke Steuber.
+/* The camera: MediaPipe's Face Landmarker on the front camera.
    The one copy every camera game uses: each game's track.js is generated from
    this file by tools/sync-gaze.py (never edit those copies). The front
    camera's frames go straight from the video element into the Face

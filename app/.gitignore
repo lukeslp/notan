@@ -3,6 +3,8 @@
 .pnpm-store/
 
 # Build outputs
+/www/
+/WWW_SOURCE.txt
 dist/
 build/
 *.dist

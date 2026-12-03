@@ -16,33 +16,29 @@ itself. How to play, Levels and Settings are the game's own sheets.
 `rsync -a --delete`; since game-riffs PR 143 it excludes `/app`, so syncs
 leave this folder alone. Keep that exclude.
 
-## Decisions for the owner
-
-| Decision | Proposed | Why |
-|---|---|---|
-| iOS bundle id and Android application id | **`com.playnotan.app`** (one id for both, as Hexsweeper shares one). Confirmed by Luke 2026-11-13 | Reverse of the game's own domain, playnotan.com, the pattern of Luke's other domain-named apps (`com.naqbu.app`, `com.diachronica.app`). Hexsweeper's own id, `app.hexodus.ios`, is inherited from an abandoned app and is not a pattern to copy. **Permanent after the first upload to either store.** Change it in `capacitor.config.js`, `android/app/build.gradle` (`namespace`, `applicationId`, plus the Java package folder) and `PRODUCT_BUNDLE_IDENTIFIER` in the Xcode project before any upload if you want another |
-| App Store name | `Notan` (fallback `Notan Nonogram`) | The App Store requires a unique name; `Notan` may be taken. The home-screen name stays `Notan` either way (`CFBundleDisplayName`) |
-| Google Play title | `Notan: Nonogram` | Play titles need not be unique; the suffix helps search |
-| Android backup | Off | Matches Hexsweeper 1.0.10. Progress is one small `ink.v1` value; carrying it to a new phone would need Hexsweeper's `TravelingData` approach. A follow-up, not a blocker |
-| Version | 1.0.1, build 4 / versionCode 4 | 1.0 (3) is live; 1.0.1 is the first update |
-
-## The names
+## Identity and source versions
 
 | Thing | Value |
 |---|---|
-| Product / display name | **Notan** |
+| Product / display name | Notan |
 | Repository | `lukeslp/notan`, this folder (`app/`) |
-| Game source | the repository root, synced from game-riffs `notan/` |
-| iOS bundle id / Android application id | `com.playnotan.app` |
-| Apple team | `596T7J7FB6` (Hexsweeper's), automatic signing |
-| App Store Connect record | not created yet |
+| Game source | The repository root, synced from game-riffs `notan/` |
+| iOS bundle id / Android application id | `com.playnotan.app`, permanent after the first upload |
+| iOS source version | 1.0.3, build 9 (`ios/App/App.xcodeproj/project.pbxproj`) |
+| Android source version | 1.0.3, versionCode 8 (`android/app/build.gradle`) |
+| App Store Connect | Existing Notan record; confirm the selected version and build before uploading |
+| Google Play title | `Notan: Nonogram` |
+| Android backup | Off; progress stays on the device |
+
+Source versions describe this checkout, not the current release in each store.
+iOS uses automatic signing; select the appropriate development team in Xcode.
 
 ## Layout
 
 | Path | Role |
 |---|---|
-| `www/` | The game. Generated: **do not hand-edit** |
-| `WWW_SOURCE.txt` | Which commit `www/` came from, plus per-file checksums |
+| `www/` | The game. Generated locally and ignored by Git: **do not hand-edit** |
+| `WWW_SOURCE.txt` | Generated, ignored manifest: source commit and per-file checksums |
 | `scripts/export-www.py` | The only writer of `www/`; lists its three deliberate changes |
 | `capacitor.config.js` | Capacitor config (`.js`, not `.ts`, as in Hexsweeper) |
 | `ios/` | Xcode project, automatic signing, `PrivacyInfo.xcprivacy` |
@@ -92,7 +88,12 @@ they live here so game-riffs stays untouched.
   batches); iOS kept even an immediate kill. See `docs/DEVICE_VERIFY.md`.
 - **Display size change** (Android) reloads the page once so it lays out
   for the new density; the save makes that invisible.
-- **Links** open in the system browser.
+- **Links.** I replace the footer's All games link on iOS with More games,
+  which opens a native sheet of my other games. Selecting a game launches
+  it if installed or shows its App Store page in an embedded StoreKit sheet,
+  falling back to the App Store if the page cannot load. On Android, I use
+  links that launch installed games or open their download pages. Other
+  external links open in the system browser.
 
 ## Updating the game
 
@@ -100,18 +101,26 @@ they live here so game-riffs stays untouched.
 # after game-riffs has synced a new notan/ into the repository root
 cd app
 python3 scripts/export-www.py          # rewrites www/ and WWW_SOURCE.txt
-scripts/smoke.sh --with-source ..      # or ~/workspace/game-riffs/notan
+scripts/smoke.sh --with-source ..      # regenerate, verify and sync both platforms
 ```
 
-`export-www.py` refuses to run when the game files have uncommitted
-changes, so `WWW_SOURCE.txt` always names a real commit.
+The sync, open, Android build and smoke commands regenerate `www/` and
+`WWW_SOURCE.txt` before Capacitor sync. Both outputs are ignored by Git.
+The exporter requires committed game files so the manifest names a real
+source commit. Commit game changes before running native preparation; the
+checksums describe the exported files.
+
+To discard a local payload, remove `www/` and `WWW_SOURCE.txt`, then run
+`pnpm www` to recreate them. To restore an earlier game's payload, check out
+that source revision and regenerate it. Keep the root sources and font
+license files; the native payload is a copy of those files.
 
 ## Verify
 
 ```bash
 pnpm install
 pnpm smoke                                   # integrity, offline, cap sync
-scripts/smoke.sh --with-source ~/workspace/game-riffs/notan
+scripts/smoke.sh --with-source ..
 pnpm android:build:debug                     # android/app/build/outputs/apk/debug/app-debug.apk
 scripts/android-build.sh test                # JVM unit tests (viewport bounds, backdrop color)
 pnpm android:bundle:release                  # release AAB, unsigned unless NOTAN_ANDROID_* are set
