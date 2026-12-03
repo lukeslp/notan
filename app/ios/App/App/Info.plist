@@ -81,5 +81,14 @@
 			</array>
 		</dict>
 	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>playslant</string>
+		<string>playhexsweeper</string>
+		<string>playweaves</string>
+		<string>playakari</string>
+		<string>playtowers</string>
+		<string>playcast</string>
+	</array>
 </dict>
 </plist>

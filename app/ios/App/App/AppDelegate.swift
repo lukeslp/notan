@@ -1,5 +1,7 @@
 import UIKit
 import Capacitor
+import SwiftUI
+import StoreKit
 #if DEBUG
 import WebKit
 #endif
@@ -145,44 +147,40 @@ class NotanBridgeViewController: CAPBridgeViewController {
             """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
     }
 
-    /// The page's "All games" link goes to the web index. In the app it becomes links to
-    /// my other games that are live on the App Store: a tap opens the game if it is
-    /// installed (its own link scheme), and its App Store page if not.
+    /// The page's "All games" link goes to the web index. In the app it becomes "More games",
+    /// which opens a sheet of my other games on the App Store (MoreGamesSheet, below): each
+    /// with its icon, name and subtitle, and Open when it is installed or Get when it is not.
+    /// The same link leads the menu's links.
     private func linkOtherGames() {
         guard let content = webView?.configuration.userContentController else { return }
-        let games = OtherGames.all.filter { $0.scheme != OtherGames.own }
-        guard !games.isEmpty,
-              let data = try? JSONSerialization.data(withJSONObject: games.map { ["name": $0.name, "scheme": $0.scheme, "store": $0.store] }),
-              let json = String(data: data, encoding: .utf8) else { return }
-        content.add(OtherGameOpener(), name: "otherGame")
+        content.add(MoreGamesRequest { [weak self] in self?.showMoreGames() }, name: "moreGames")
         content.addUserScript(WKUserScript(source: """
             (function () {
-              var games = \(json);
-              function links() {
-                var box = document.createElement('span');
-                box.append('More games: ');
-                games.forEach(function (g, i) {
-                  var a = document.createElement('a');
-                  a.href = g.store; a.textContent = g.name;
-                  a.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    window.webkit.messageHandlers.otherGame.postMessage({ scheme: g.scheme, store: g.store });
-                  });
-                  if (i) box.append(', ');
-                  box.append(a);
+              function link() {
+                var a = document.createElement('a');
+                a.href = '#more-games'; a.textContent = 'More games';
+                a.setAttribute('role', 'button'); a.setAttribute('aria-haspopup', 'dialog');
+                a.addEventListener('click', function (e) {
+                  e.preventDefault();
+                  window.webkit.messageHandlers.moreGames.postMessage('show');
                 });
-                return box;
+                return a;
               }
               document.querySelectorAll('.sheet-foot a').forEach(function (a) {
-                if (a.textContent.trim() === 'All games') a.replaceWith(links());
+                if (a.textContent.trim() === 'All games') a.replaceWith(link());
               });
               document.querySelectorAll('nav.menu-links').forEach(function (nav) {
                 var sep = document.createElement('span');
                 sep.className = 'menu-links-sep'; sep.setAttribute('aria-hidden', 'true'); sep.textContent = '\u{00B7}';
-                nav.prepend(links(), sep);
+                nav.prepend(link(), sep);
               });
             })();
             """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+    }
+
+    private func showMoreGames() {
+        guard presentedViewController == nil else { return }
+        present(MoreGamesSheet(), animated: true)
     }
 
     private func tellFrontColumn() {
@@ -266,27 +264,156 @@ private final class FrontColumnReady: NSObject, WKScriptMessageHandler {
     }
 }
 
-/// My games that are live on the App Store, for the cross-links. `scheme` is the link
-/// scheme each app registers in its Info.plist; `own` is this app's.
-private enum OtherGames {
+/// My games on the App Store, for the More games sheet. `scheme` is the link scheme each app
+/// registers in its Info.plist, and each is listed under LSApplicationQueriesSchemes so this
+/// app can tell which are installed; `own` is this app's. `line` is the game's App Store
+/// subtitle, and its icon is the game-<scheme> image in Assets.xcassets.
+private enum MoreGames {
     static let own = "playnotan"
-    static let all: [(name: String, scheme: String, store: String)] = [
-        ("Slant", "playslant", "https://apps.apple.com/app/id6834941283"),
-        ("Notan", "playnotan", "https://apps.apple.com/app/id6834676784"),
-        ("Hexsweeper", "playhexsweeper", "https://apps.apple.com/app/id6768871973"),
+    static let all: [Game] = [
+        Game(name: "Slant", scheme: "playslant", storeID: 6834941283, line: "Diagonals, numbers, no loops"),
+        Game(name: "Notan", scheme: "playnotan", storeID: 6834676784, line: "Black-and-white picture logic"),
+        Game(name: "Hexsweeper", scheme: "playhexsweeper", storeID: 6768871973, line: "Minesweeper on a sphere"),
+        Game(name: "Weaves", scheme: "playweaves", storeID: 6841159138, line: "Over, under, never three"),
+        Game(name: "Akari", scheme: "playakari", storeID: 6841230427, line: "Light every square, no glare"),
+        Game(name: "Towers", scheme: "playtowers", storeID: 6841623300, line: "Count what each side can see"),
+        Game(name: "Cast", scheme: "playcast", storeID: 6841623803, line: "Stack cubes, fill the shadows"),
     ]
+    static var others: [Game] { all.filter { $0.scheme != own } }
+
+    struct Game: Identifiable {
+        let name: String, scheme: String, storeID: Int, line: String
+        var id: String { scheme }
+        var url: URL { URL(string: scheme + "://")! }
+        var storePage: URL { URL(string: "https://apps.apple.com/app/id\(storeID)")! }
+    }
 }
 
-/// Opens another of my games, or its App Store page when it is not installed. Only the
-/// pairs listed in OtherGames are accepted.
-private final class OtherGameOpener: NSObject, WKScriptMessageHandler {
-    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.frameInfo.isMainFrame, let body = message.body as? [String: Any],
-              let scheme = body["scheme"] as? String, let store = body["store"] as? String,
-              OtherGames.all.contains(where: { $0.scheme == scheme && $0.store == store }),
-              let game = URL(string: scheme + "://"), let page = URL(string: store) else { return }
-        UIApplication.shared.open(game, options: [:]) { opened in
-            if !opened { UIApplication.shared.open(page) }
+/// Which of the other games are installed, refreshed whenever this app comes back to the
+/// front (after a Get, say).
+private final class MoreGamesModel: NSObject, ObservableObject {
+    @Published var installed: Set<String> = []
+    var choose: (MoreGames.Game) -> Void = { _ in }
+    var done: () -> Void = {}
+
+    override init() {
+        super.init()
+        refresh()
+        NotificationCenter.default.addObserver(self, selector: #selector(refresh), name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
+    @objc func refresh() {
+        installed = Set(MoreGames.others.filter { UIApplication.shared.canOpenURL($0.url) }.map(\.scheme))
+    }
+}
+
+/// The sheet: a half-height list that can be pulled up. A game that is installed opens by its
+/// link scheme; one that is not shows its App Store page here, in StoreKit's own sheet, and
+/// only if that page cannot load does the App Store open instead.
+private final class MoreGamesSheet: UIHostingController<MoreGamesList>, SKStoreProductViewControllerDelegate {
+    private let model = MoreGamesModel()
+
+    init() {
+        super.init(rootView: MoreGamesList(model: model))
+        model.choose = { [weak self] game in self?.choose(game) }
+        model.done = { [weak self] in self?.dismiss(animated: true) }
+        view.backgroundColor = .systemBackground
+        if let sheet = sheetPresentationController {
+            sheet.detents = [.medium(), .large()]
+            sheet.prefersGrabberVisible = true
         }
+    }
+
+    @MainActor required dynamic init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    private func choose(_ game: MoreGames.Game) {
+        if model.installed.contains(game.scheme) {
+            UIApplication.shared.open(game.url)
+            return
+        }
+        let store = SKStoreProductViewController()
+        store.delegate = self
+        present(store, animated: true)
+        store.loadProduct(withParameters: [SKStoreProductParameterITunesItemIdentifier: NSNumber(value: game.storeID)]) { [weak store] loaded, _ in
+            guard !loaded else { return }
+            DispatchQueue.main.async {
+                store?.dismiss(animated: true) { UIApplication.shared.open(game.storePage) }
+            }
+        }
+    }
+
+    func productViewControllerDidFinish(_ viewController: SKStoreProductViewController) {
+        viewController.dismiss(animated: true)
+    }
+}
+
+private struct MoreGamesList: View {
+    @ObservedObject var model: MoreGamesModel
+
+    var body: some View {
+        NavigationView {
+            List(MoreGames.others) { game in
+                let open = model.installed.contains(game.scheme)
+                Button { model.choose(game) } label: {
+                    HStack(spacing: 14) {
+                        Image("game-\(game.scheme)")
+                            .resizable()
+                            .frame(width: 56, height: 56)
+                            .clipShape(RoundedRectangle(cornerRadius: 12.5, style: .continuous))
+                            .overlay(RoundedRectangle(cornerRadius: 12.5, style: .continuous)
+                                .strokeBorder(Color.primary.opacity(0.12), lineWidth: 0.5))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(game.name).font(.headline).foregroundColor(.primary)
+                            Text(game.line).font(.subheadline).foregroundColor(.secondary)
+                        }
+                        Spacer(minLength: 8)
+                        Text(open ? "Open" : "Get")
+                            .font(.subheadline.weight(.semibold))
+                            .lineLimit(1)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .frame(minWidth: 76)
+                            .background(Capsule().fill(Color(.tertiarySystemFill)))
+                            .foregroundColor(.accentColor)
+                    }
+                    .padding(.vertical, 4)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(game.name), \(game.line)")
+                .accessibilityValue(open ? "Installed" : "")
+                .accessibilityHint(open ? "Opens \(game.name)." : "Shows \(game.name) on the App Store.")
+                .accessibilityAddTraits(.isButton)
+                .listRowBackground(Color(.systemBackground))
+            }
+            .listStyle(.plain)
+            .modifier(SolidListBackground())
+            .navigationTitle("More games")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) { Button("Done") { model.done() } }
+            }
+        }
+        .navigationViewStyle(.stack)
+    }
+}
+
+/// A half-height sheet is see-through glass by default; over a light game page in dark mode
+/// its white text lost its contrast. The list keeps a solid system background instead.
+private struct SolidListBackground: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 16.0, *) {
+            content.scrollContentBackground(.hidden).background(Color(.systemBackground))
+        } else {
+            content.background(Color(.systemBackground))
+        }
+    }
+}
+
+/// Calls back when the page's More games link asks for the sheet.
+private final class MoreGamesRequest: NSObject, WKScriptMessageHandler {
+    private let show: () -> Void
+    init(_ show: @escaping () -> Void) { self.show = show }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.frameInfo.isMainFrame { show() }
     }
 }
