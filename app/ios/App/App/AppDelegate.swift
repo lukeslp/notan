@@ -274,6 +274,10 @@ private enum OtherGames {
         ("Slant", "playslant", "https://apps.apple.com/app/id6834941283"),
         ("Notan", "playnotan", "https://apps.apple.com/app/id6834676784"),
         ("Hexsweeper", "playhexsweeper", "https://apps.apple.com/app/id6768871973"),
+        ("Weaves", "playweaves", "https://apps.apple.com/app/id6841159138"),
+        ("Akari", "playakari", "https://apps.apple.com/app/id6841230427"),
+        ("Towers", "playtowers", "https://apps.apple.com/app/id6841623300"),
+        ("Cast", "playcast", "https://apps.apple.com/app/id6841623803"),
     ]
 }
 
