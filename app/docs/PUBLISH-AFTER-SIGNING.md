@@ -1,7 +1,7 @@
 # After signing: Play, App Store, downloads, F-Droid
 
 Use the signed artifacts prepared with [RELEASE.md](RELEASE.md). The package
-and bundle id is `com.playnotan.app`. Source versions are iOS 1.0.2 (7) and
+and bundle id is `com.playnotan.app`. Source versions are iOS 1.0.3 (9) and
 Android 1.0.3 (8); confirm the version inside each artifact and the current
 store state before uploading. Keep operational logs and signing details
 outside the repository.

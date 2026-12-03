@@ -11,7 +11,7 @@ steps in [PUBLISH-AFTER-SIGNING.md](PUBLISH-AFTER-SIGNING.md).
 | App Store name | `Notan` |
 | Home-screen name | `Notan` |
 | iOS bundle id / Android application id | `com.playnotan.app` |
-| iOS source version | `1.0.2 (7)` |
+| iOS source version | `1.0.3 (9)` |
 | Android source version | `1.0.3 (8)` |
 
 The versions above come from `ios/App/App.xcodeproj/project.pbxproj` and

@@ -24,7 +24,7 @@ leave this folder alone. Keep that exclude.
 | Repository | `lukeslp/notan`, this folder (`app/`) |
 | Game source | The repository root, synced from game-riffs `notan/` |
 | iOS bundle id / Android application id | `com.playnotan.app`, permanent after the first upload |
-| iOS source version | 1.0.2, build 7 (`ios/App/App.xcodeproj/project.pbxproj`) |
+| iOS source version | 1.0.3, build 9 (`ios/App/App.xcodeproj/project.pbxproj`) |
 | Android source version | 1.0.3, versionCode 8 (`android/app/build.gradle`) |
 | App Store Connect | Existing Notan record; confirm the selected version and build before uploading |
 | Google Play title | `Notan: Nonogram` |
@@ -88,9 +88,12 @@ they live here so game-riffs stays untouched.
   batches); iOS kept even an immediate kill. See `docs/DEVICE_VERIFY.md`.
 - **Display size change** (Android) reloads the page once so it lays out
   for the new density; the save makes that invisible.
-- **Links** open in the system browser. The native shells replace the
-  footer's All games link with links to other games; iOS uses App Store
-  links and Android uses download links.
+- **Links.** I replace the footer's All games link on iOS with More games,
+  which opens a native sheet of my other games. Selecting a game launches
+  it if installed or shows its App Store page in an embedded StoreKit sheet,
+  falling back to the App Store if the page cannot load. On Android, I use
+  links that launch installed games or open their download pages. Other
+  external links open in the system browser.
 
 ## Updating the game
 
