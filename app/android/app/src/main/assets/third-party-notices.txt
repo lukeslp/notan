@@ -2,7 +2,7 @@ Third-party notices for Notan
 
 Notan is by Luke Steuber. It includes the software listed below, each under its own license.
 Each license text appears once, followed by the components it covers.
-Generated on 2026-12-03 from the published build; regenerate it when dependencies change.
+Generated on 2026-12-03 from the published build.
 
 ========================================================================
 NOTICE for Capacitor Android runtime
@@ -19,6 +19,18 @@ Copyright 2015-2020 The Apache Software Foundation
 
 This product includes software developed at
 The Apache Software Foundation (http://www.apache.org/).
+
+========================================================================
+NOTICE for kotlinx.coroutines
+========================================================================
+=========================================================================
+==  NOTICE file corresponding to the section 4 d of                    ==
+==  the Apache License, Version 2.0,                                   ==
+==  in this case for the kotlinx.coroutines library.                   ==
+=========================================================================
+
+kotlinx.coroutines library.
+Copyright 2016-2024 JetBrains s.r.o and contributors
 
 ========================================================================
 Applies to: AndroidX / Jetpack (Apache-2.0), AndroidX WebKit boundary interfaces (Apache-2.0), Apache Cordova Android framework (Apache-2.0), Guava (Apache-2.0), JSpecify annotations (Apache-2.0), JetBrains annotations (Apache-2.0), Kotlin standard library (Apache-2.0), kotlinx.coroutines (Apache-2.0)
