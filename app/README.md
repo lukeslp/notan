@@ -24,7 +24,7 @@ leave this folder alone. Keep that exclude.
 | Repository | `lukeslp/notan`, this folder (`app/`) |
 | Game source | The repository root, synced from game-riffs `notan/` |
 | iOS bundle id / Android application id | `com.playnotan.app`, permanent after the first upload |
-| iOS source version | 1.0.3, build 9 (`ios/App/App.xcodeproj/project.pbxproj`) |
+| iOS source version | 1.0.4, build 10 (`ios/App/App.xcodeproj/project.pbxproj`) |
 | Android source version | 1.0.3, versionCode 8 (`android/app/build.gradle`) |
 | App Store Connect | Existing Notan record; confirm the selected version and build before uploading |
 | Google Play title | `Notan: Nonogram` |
