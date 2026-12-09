@@ -99,3 +99,14 @@ that screenshots match the candidate's layout before uploading them.
 The shell is MIT licensed; see [../LICENSE](../LICENSE). Keep the IBM Plex
 OFL notice and the notices in
 [../THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md) with distributed builds.
+
+## iOS 1.0.4 (10), 2026-12-09: the Minimal family icon
+
+The live version was 1.0.3, so the new icon takes the next version. I archived
+1.0.4 (10) at commit e30ad57 on Beast (smoke green, Apple Distribution, payload matching
+`app/www`, compiled icon checked against `app/icon.svg`). IPA SHA-256 80543137…283d.
+Uploaded and VALID; in internal testing, added to "Notes" and submitted for Beta App Review.
+App Store version 1.0.4 created (release after approval) with What's New "A new app icon:
+black ink on white, drawn from the game's own web icon." and submitted for App Review the
+same day. Android keeps its version until its own next release.
+
