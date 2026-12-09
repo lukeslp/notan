@@ -110,3 +110,17 @@ App Store version 1.0.4 created (release after approval) with What's New "A new 
 black ink on white, drawn from the game's own web icon." and submitted for App Review the
 same day. Android keeps its version until its own next release.
 
+
+## 1.0.5, 2026-12-09: the solved cat, in the family style
+
+Apple approved and released 1.0.4 (10) the same day, with the favicon redraw. Luke then
+asked for the icon he picked on 2026-12-01, the solved cat, redrawn in the family style;
+he approved it the same day (notan#31). 1.0.4 was closed, so it ships as 1.0.5 (notan#32).
+
+- **iOS 1.0.5 (11):** archived on Beast at `b175c80`, Apple Distribution, payload matching
+  `app/www`, compiled 120 px icon checked against `app/icon.svg` (RMSE 0.025 after reverting
+  Apple's PNG optimization). IPA SHA-256 `9718700840d8b542…`. Uploaded and VALID, in internal
+  testing. No App Store version or review submission yet: that waits for Luke.
+- **Android 1.0.5 (10):** signed on napoleon with the Notan key (`~/workspace/android-icons-20261209/`),
+  APK SHA-256 `365223c97f4a9e46…`; the launcher foreground in the APK is the cat. Not yet on the
+  download page or the private F-Droid repo. Android 1.0.4 (9) was signed with the redraw and never published.
