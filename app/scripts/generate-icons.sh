@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# Renders every app icon from app/icon.svg, the app's own icon (chosen on 2026-12-01; the web
-# game keeps its favicon, which is drawn for 16 px). icon.svg is a 64-unit square with a
-# full-bleed ground: its first <rect> is the ground colour.
+# Renders every app icon from app/icon.svg, the Minimal family icon Luke approved on
+# 2026-12-09: black ink on white paper, redrawn from the web game's own favicon (the
+# web game keeps that favicon). icon.svg is final art; every size here is rendered
+# from the vector, nothing is redrawn or resampled from another bitmap.
 #   iOS          one 1024 square, no alpha (App Store Connect rejects transparency)
-#   Android      legacy square and round launcher icons (API 24-25; the round one draws the
-#                icon at 72% on its ground so a circle does not crop it); the adaptive icon
-#                (API 26+) is a bitmap foreground on the ground colour (values/ic_launcher_background.xml)
+#   Android      adaptive icon (API 26+): white paper background, ink foreground, and
+#                the same ink as the themed (monochrome) layer. The whole 64-unit icon
+#                is drawn at 80 of the 108 dp canvas, so every mark stays inside the
+#                66 dp circle a launcher mask keeps. Legacy square and round icons
+#                (API 24-25); the round one draws the icon at 80% on a paper circle.
 #   Stores       Google Play 512, App Store marketing 1024
-# The adaptive foreground draws the whole icon at 80 of the 108 dp canvas, so the marks
-# stay inside the launcher's mask. No themed (monochrome) layer: the icon is a picture.
 #
-# Needs ImageMagick 7 (`magick`). Run from app/: scripts/generate-icons.sh
+# Needs resvg and ImageMagick 7 (`magick`). Run from app/: scripts/generate-icons.sh
 set -euo pipefail
 
 APP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -23,15 +24,29 @@ TMP="$(mktemp -d)"
 # the script marks success itself (_done=1) and any other exit counts as a failure.
 trap 'rc=$?; rm -rf "$TMP"; [ "${_done:-}" = 1 ] || [ "$rc" -ne 0 ] || rc=1; exit "$rc"' EXIT
 
-command -v magick >/dev/null || { echo "generate-icons: needs ImageMagick 7 (magick)" >&2; exit 1; }
+for tool in resvg magick; do
+    command -v "$tool" >/dev/null || { echo "generate-icons: needs $tool" >&2; exit 1; }
+done
 [ -f "$SVG" ] || { echo "generate-icons: $SVG missing" >&2; exit 1; }
-GROUND="$(grep -o '<rect width="64" height="64" fill="[^"]*"' "$SVG" | head -1 | sed 's/.*fill="//; s/"$//')"
-case "$GROUND" in white) GROUND="#FFFFFF" ;; black) GROUND="#000000" ;; "") echo "generate-icons: no full-bleed ground rect in $SVG" >&2; exit 1 ;; esac
+INK="#111111"
 
-magick -background none -density 2400 "$SVG" -resize 2048x2048 -background "$GROUND" -alpha remove -alpha off "$TMP/master.png"
-square() { magick "$TMP/master.png" -resize "${1}x${1}" "PNG24:$2"; }
-round()  { inner=$(( $1 * 72 / 100 )); magick -size "${1}x${1}" "xc:$GROUND" \( "$TMP/master.png" -resize "${inner}x${inner}" \) -gravity center -composite -alpha set \( -size "${1}x${1}" xc:none -fill white -draw "circle $(( $1/2 )),$(( $1/2 )) $(( $1/2 )),0" \) -compose DstIn -composite "PNG32:$2"; }
-fore()   { inner=$(( $1 * 80 / 108 )); magick -size "${1}x${1}" "xc:$GROUND" \( "$TMP/master.png" -resize "${inner}x${inner}" \) -gravity center -composite "PNG24:$2"; }
+# The icon without its outer <svg> tag, nested at a given place in a new canvas.
+VIEWBOX="$(sed -n 's/.*<svg[^>]*viewBox="\([^"]*\)".*/\1/p' "$SVG" | head -1)"
+BODY="$(sed 's/^.*<svg[^>]*>//; s/<\/svg>[[:space:]]*$//' "$SVG" | tr -d '\n')"
+[ -n "$VIEWBOX" ] && [ -n "$BODY" ] || { echo "generate-icons: could not read $SVG" >&2; exit 1; }
+nest() { printf '<svg x="%s" y="%s" width="%s" height="%s" viewBox="%s">%s</svg>' "$1" "$2" "$3" "$3" "$VIEWBOX" "$BODY"; }
+
+# Adaptive foreground: the icon at 80 of 108 dp, paper removed, ink kept as alpha.
+printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108"><rect width="108" height="108" fill="#fff"/>%s</svg>' \
+    "$(nest 14 14 80)" > "$TMP/fore.svg"
+# Legacy round icon: the icon at 80% on a paper circle.
+printf '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><clipPath id="c"><circle cx="32" cy="32" r="32"/></clipPath><g clip-path="url(#c)"><rect width="64" height="64" fill="#fff"/>%s</g></svg>' \
+    "$(nest 6.4 6.4 51.2)" > "$TMP/round.svg"
+
+square() { resvg -w "$1" -h "$1" "$SVG" "$TMP/s.png"; magick "$TMP/s.png" -background white -alpha remove -alpha off "PNG24:$2"; }
+round()  { resvg -w "$1" -h "$1" "$TMP/round.svg" "$2"; }
+# Ink as alpha: dark pixels opaque, paper transparent, colour the ink.
+fore()   { resvg -w "$1" -h "$1" "$TMP/fore.svg" "$TMP/f.png"; magick "$TMP/f.png" -alpha off -colorspace Gray -negate -background "$INK" -alpha shape "PNG32:$2"; }
 
 mkdir -p "$ICONSET"
 square 1024 "$ICONSET/AppIcon-1024.png"
@@ -43,6 +58,7 @@ for pair in mdpi:48:108 hdpi:72:162 xhdpi:96:216 xxhdpi:144:324 xxxhdpi:192:432;
     round "$size" "$RES/mipmap-$density/ic_launcher_round.png"
     fore "$fg" "$RES/mipmap-$density/ic_launcher_foreground.png"
 done
+mkdir -p "$RES/mipmap-anydpi-v26"
 for f in ic_launcher ic_launcher_round; do
     cat > "$RES/mipmap-anydpi-v26/$f.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
@@ -50,6 +66,7 @@ for f in ic_launcher ic_launcher_round; do
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background android:drawable="@color/ic_launcher_background"/>
     <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
+    <monochrome android:drawable="@mipmap/ic_launcher_foreground"/>
 </adaptive-icon>
 XML
 done
@@ -57,8 +74,8 @@ rm -f "$RES/drawable/ic_launcher_foreground.xml"
 cat > "$RES/values/ic_launcher_background.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The ground colour of app/icon.svg. Generated by scripts/generate-icons.sh. -->
-    <color name="ic_launcher_background">$GROUND</color>
+    <!-- The paper of app/icon.svg. Generated by scripts/generate-icons.sh. -->
+    <color name="ic_launcher_background">#FFFFFF</color>
 </resources>
 XML
 
@@ -67,4 +84,4 @@ square 512 "$STORE/google-play/images/icon-512.png"
 square 1024 "$STORE/icon-1024.png"
 
 _done=1
-echo "generate-icons: done ($GROUND ground)"
+echo "generate-icons: done"
