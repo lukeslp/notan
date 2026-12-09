@@ -20,7 +20,7 @@ android {
         // Same id as iOS; permanent after the first store upload.
         // Keep anything keyed to it reading ${applicationId}, never a literal.
         versionCode 10
-        versionName "1.0.4"
+        versionName "1.0.5"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
