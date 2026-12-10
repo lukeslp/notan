@@ -120,7 +120,9 @@ he approved it the same day (notan#31). 1.0.4 was closed, so it ships as 1.0.5 (
 - **iOS 1.0.5 (11):** archived on Beast at `b175c80`, Apple Distribution, payload matching
   `app/www`, compiled 120 px icon checked against `app/icon.svg` (RMSE 0.025 after reverting
   Apple's PNG optimization). IPA SHA-256 `9718700840d8b542…`. Uploaded and VALID, in internal
-  testing. No App Store version or review submission yet: that waits for Luke.
+  testing. On Luke's yes (2026-12-09): added to the public group "Notes" and sent to Beta App Review;
+  App Store version 1.0.5 created (release after approval), What's New "The app icon is the solved cat
+  again, now drawn in black ink on white.", build 11 attached, submitted: Waiting for Review.
 - **Android 1.0.5 (10):** signed on napoleon with the Notan key (`~/workspace/android-icons-20261209/`),
   APK SHA-256 `365223c97f4a9e46…`; the launcher foreground in the APK is the cat. Not yet on the
   download page or the private F-Droid repo. Android 1.0.4 (9) was signed with the redraw and never published.
