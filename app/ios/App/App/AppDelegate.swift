@@ -278,6 +278,9 @@ private enum MoreGames {
         Game(name: "Akari", scheme: "playakari", storeID: 6841230427, line: "Light every square, no glare"),
         Game(name: "Towers", scheme: "playtowers", storeID: 6841623300, line: "Count what each side can see"),
         Game(name: "Cast", scheme: "playcast", storeID: 6841623803, line: "Stack cubes, fill the shadows"),
+        Game(name: "Bridges", scheme: "playbridges", storeID: 6844883018, line: "Link the circuits, never cross"),
+        Game(name: "Galaxies", scheme: "playgalaxies", storeID: 6844882891, line: "Fit shapes around diamonds"),
+        Game(name: "Folding", scheme: "playfold", storeID: 6845211917, line: "Fold paper, land every dot"),
     ]
     static var others: [Game] { all.filter { $0.scheme != own } }
 

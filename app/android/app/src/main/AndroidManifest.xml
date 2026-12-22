@@ -26,6 +26,9 @@
         <package android:name="com.oneimpossiblethingatatime.akari" />
         <package android:name="com.oneimpossiblethingatatime.towers" />
         <package android:name="com.oneimpossiblethingatatime.cast" />
+        <package android:name="com.oneimpossiblethingatatime.bridges" />
+        <package android:name="com.oneimpossiblethingatatime.galaxies" />
+        <package android:name="com.oneimpossiblethingatatime.fold" />
     </queries>
 
     <application
