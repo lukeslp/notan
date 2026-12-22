@@ -126,3 +126,11 @@ he approved it the same day (notan#31). 1.0.4 was closed, so it ships as 1.0.5 (
 - **Android 1.0.5 (10):** signed on napoleon with the Notan key (`~/workspace/android-icons-20261209/`),
   APK SHA-256 `365223c97f4a9e46…`; the launcher foreground in the APK is the cat. Not yet on the
   download page or the private F-Droid repo. Android 1.0.4 (9) was signed with the redraw and never published.
+
+## iOS 1.0.6 (12), prepared 2026-12-22
+
+More games gains Bridges, Galaxies and Folding: three rows in `MoreGames.all`, their link schemes under
+`LSApplicationQueriesSchemes`, and their icons. Every icon in the sheet is now the game's current app icon
+(the earlier ones were the colored icons the apps had before 2026-12-09). Each row's line is the game's App
+Store subtitle. Android 1.0.6 (11) carries the same list; a game with no Android app yet opens its download page. The game itself is unchanged.
+The build number is one above the highest App Store Connect held on 2026-12-22.

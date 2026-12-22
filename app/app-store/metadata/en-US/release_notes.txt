@@ -1,1 +1,1 @@
-A new app icon: black ink on white, drawn from the game's own web icon.
+More games now lists Bridges, Galaxies and Folding, and shows each game's current icon.

@@ -28,6 +28,9 @@ final class OtherGames {
         {"akari", "Akari", "com.oneimpossiblethingatatime.akari"},
         {"towers", "Towers", "com.oneimpossiblethingatatime.towers"},
         {"cast", "Cast", "com.oneimpossiblethingatatime.cast"},
+        {"bridges", "Bridges", "com.oneimpossiblethingatatime.bridges"},
+        {"galaxies", "Galaxies", "com.oneimpossiblethingatatime.galaxies"},
+        {"fold", "Folding", "com.oneimpossiblethingatatime.fold"},
     };
 
     // Swaps the "All games" link in the Settings and How to play footers for the More games links
