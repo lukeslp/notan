@@ -57,6 +57,7 @@ class NotanBridgeViewController: CAPBridgeViewController {
         watchHinge()
         watchFrontColumn()
         linkOtherGames()
+        watchForRatingMoments()
         webView.isOpaque = false
         webView.backgroundColor = .systemBackground
         webView.scrollView.backgroundColor = .systemBackground
@@ -181,6 +182,58 @@ class NotanBridgeViewController: CAPBridgeViewController {
     private func showMoreGames() {
         guard presentedViewController == nil else { return }
         present(MoreGamesSheet(), animated: true)
+    }
+
+    /// The rating prompt. A script watches the board for the game's own solved mark and tells the app
+    /// when the player has just solved one; a finished board that is only being reopened does not count.
+    /// The app counts those, and at the counts in RatingPrompt.moments it asks the system for its rating
+    /// prompt, a moment after the solve and only with nothing else on screen. The system decides whether
+    /// the prompt appears, and shows it at most three times in a year. The game's page is not changed,
+    /// and this sends nothing anywhere.
+    private func watchForRatingMoments() {
+        guard let content = webView?.configuration.userContentController else { return }
+        content.add(SolvedBoard { [weak self] in self?.boardSolved() }, name: "solvedBoard")
+        content.addUserScript(WKUserScript(source: """
+            (function () {
+              var handler = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.solvedBoard;
+              if (!handler) return;
+              var onBoard = 0, inSheet = 0, last = 0;
+              function note(e) {
+                var t = e.target;
+                if (t && t.closest && t.closest('dialog,[role=dialog]')) inSheet = Date.now(); else onBoard = Date.now();
+              }
+              ['pointerup', 'keyup', 'click'].forEach(function (n) { document.addEventListener(n, note, true); });
+              function watch(el, solved) {
+                var was = solved(el);
+                new MutationObserver(function () {
+                  var now = solved(el), t = Date.now();
+                  if (now && !was && onBoard > inSheet && t - onBoard < 15000 && t - last > 3000 && !document.querySelector('dialog[open]')) {
+                    last = t; handler.postMessage('solved');
+                  }
+                  was = now;
+                }).observe(el, { attributes: true, attributeFilter: ['class', 'data-solved', 'hidden'] });
+              }
+              var board = document.getElementById('board');
+              if (board) watch(board, function (el) { return el.classList.contains('solved') || el.getAttribute('data-solved') === 'true'; });
+              var banner = document.getElementById('sphere-banner');
+              if (banner) watch(banner, function (el) { return !el.hidden && el.classList.contains('visible'); });
+            })();
+            """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+    }
+
+    private func boardSolved() {
+        guard RatingPrompt.countSolve() else { return }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: RatingPrompt.pause)
+            guard let self = self, self.presentedViewController == nil,
+                  let scene = self.view.window?.windowScene, scene.activationState == .foregroundActive else { return }
+            RatingPrompt.markAsked()
+            if #available(iOS 16.0, *) {
+                AppStore.requestReview(in: scene)
+            } else {
+                SKStoreReviewController.requestReview(in: scene)
+            }
+        }
     }
 
     private func tellFrontColumn() {
@@ -418,5 +471,41 @@ private final class MoreGamesRequest: NSObject, WKScriptMessageHandler {
     init(_ show: @escaping () -> Void) { self.show = show }
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         if message.frameInfo.isMainFrame { show() }
+    }
+}
+
+// MARK: - Rating prompt
+
+private enum RatingPrompt {
+    /// The counts of solved pictures at which to ask: once the small pictures are done, near the middle of the ramp and at its last picture.
+    /// A moment that passes while something else is on screen is asked at the next solve.
+    static let moments = [8, 24, 53]
+    /// The wait between the solve and the prompt, so the finished board is seen first.
+    static let pause: UInt64 = 2_000_000_000
+    private static let solvedKey = "rating.solved"
+    private static let askedKey = "rating.askedAt"
+
+    /// Counts one solve. True when the count has reached a moment that has not been asked at yet.
+    static func countSolve() -> Bool {
+        let store = UserDefaults.standard
+        let solved = store.integer(forKey: solvedKey) + 1
+        store.set(solved, forKey: solvedKey)
+        let asked = store.integer(forKey: askedKey)
+        guard let next = moments.first(where: { $0 > asked }) else { return false }
+        return solved >= next
+    }
+
+    /// Records that the prompt was asked for at the current count.
+    static func markAsked() {
+        let store = UserDefaults.standard
+        store.set(store.integer(forKey: solvedKey), forKey: askedKey)
+    }
+}
+
+private final class SolvedBoard: NSObject, WKScriptMessageHandler {
+    private let solved: () -> Void
+    init(_ solved: @escaping () -> Void) { self.solved = solved }
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
+        if message.frameInfo.isMainFrame { solved() }
     }
 }

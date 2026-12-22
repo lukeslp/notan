@@ -134,3 +134,9 @@ More games gains Bridges, Galaxies and Folding: three rows in `MoreGames.all`, t
 (the earlier ones were the colored icons the apps had before 2026-12-09). Each row's line is the game's App
 Store subtitle. Android 1.0.6 (11) carries the same list; a game with no Android app yet opens its download page. The game itself is unchanged.
 The build number is one above the highest App Store Connect held on 2026-12-22.
+
+The same build adds the system rating prompt (iOS only). The app counts solved pictures and asks at 8, 24 and 53:
+once the small pictures are done, near the middle of the ramp and at its last picture. It asks two seconds after the solve, never with a sheet up, and the
+system decides whether the prompt shows (at most three times a year). The counts live in `RatingPrompt.moments`
+(`ios/App/App/AppDelegate.swift`); they start from this version, so earlier solves are not counted. Android has no
+prompt: the Play one needs a Google library that F-Droid builds cannot carry.
