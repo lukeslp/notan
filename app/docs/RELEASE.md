@@ -1,5 +1,11 @@
 # Release
 
+## Settings links · 2026-12-25
+
+iOS 1.0.7 (13), Android 1.0.7 (12). Open the games index,
+lukesteuber.com or Bluesky from the game menu. Apps keeps the native game
+picker available on iOS and Android.
+
 Notan's native shells bundle the browser game for offline use. These steps
 build release candidates; store submission and public downloads are separate
 steps in [PUBLISH-AFTER-SIGNING.md](PUBLISH-AFTER-SIGNING.md).

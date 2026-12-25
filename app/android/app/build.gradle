@@ -19,8 +19,8 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         // Same id as iOS; permanent after the first store upload.
         // Keep anything keyed to it reading ${applicationId}, never a literal.
-        versionCode 11
-        versionName "1.0.6"
+        versionCode 12
+        versionName "1.0.7"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

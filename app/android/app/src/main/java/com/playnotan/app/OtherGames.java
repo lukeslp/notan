@@ -8,12 +8,8 @@ import android.net.Uri;
 import android.webkit.JavascriptInterface;
 
 /**
- * More games. The page's "All games" link goes to the web index; in the app it becomes links to
- * my other games, as the iOS app does. A tap opens the game if it is installed, and its download
- * page if not: none of these games is public on Google Play yet. When one is, its Play listing can
- * take the download page's place here. The packages are listed under {@code <queries>} in the
- * manifest, which Android 11 and later need before they say whether an app is installed.
- * Nothing is fetched: the links are only followed when the player taps one.
+ * Apps opens an installed game or its download page. Package visibility is
+ * declared in the manifest. No requests are made when opening the picker.
  */
 final class OtherGames {
     static final String OWN = "notan";
@@ -33,19 +29,22 @@ final class OtherGames {
         {"fold", "Folding", "com.oneimpossiblethingatatime.fold"},
     };
 
-    // Swaps the "All games" link in the Settings and How to play footers for the More games links
-    // (and adds them to a nav.menu-links bar, where a game has one). Run once per page.
+    // A compact picker keeps all nine app shortcuts available in small windows.
     private static final String SCRIPT_BODY =
         "var games=GAMES;" +
-        "function links(){var box=document.createElement('span');box.append('More games: ');" +
-        "games.forEach(function(g,i){var a=document.createElement('a');a.href=g.page;a.textContent=g.name;" +
-        "a.addEventListener('click',function(e){e.preventDefault();MoreGames.open(g.slug);});" +
-        "if(i)box.append(', ');box.append(a);});return box;}" +
-        "document.querySelectorAll('.sheet-foot a').forEach(function(a){" +
-        "if(a.textContent.trim()==='All games')a.replaceWith(links());});" +
-        "document.querySelectorAll('nav.menu-links').forEach(function(nav){" +
-        "var sep=document.createElement('span');sep.className='menu-links-sep';" +
-        "sep.setAttribute('aria-hidden','true');sep.textContent='\u00B7';nav.prepend(links(),sep);});";
+        "var panel=document.createElement('dialog');panel.className='sheet';" +
+        "panel.setAttribute('aria-label','Apps');" +
+        "var list=document.createElement('div');list.className='sheet-body';panel.append(list);" +
+        "var close=document.createElement('button');close.textContent='Close';close.style.minHeight='44px';" +
+        "close.onclick=function(){panel.close();};list.append(close);" +
+        "games.forEach(function(g){var a=document.createElement('a');a.href=g.page;a.textContent=g.name;" +
+        "a.style.cssText='display:flex;align-items:center;color:inherit;min-height:44px;font-weight:700';" +
+        "a.addEventListener('click',function(e){e.preventDefault();MoreGames.open(g.slug);});list.append(a);});" +
+        "document.body.append(panel);" +
+        "document.querySelectorAll('.game-links .games-home').forEach(function(home){" +
+        "var a=document.createElement('a');a.href='#apps';a.textContent='Apps';" +
+        "a.setAttribute('role','button');a.setAttribute('aria-haspopup','dialog');" +
+        "a.onclick=function(e){e.preventDefault();panel.showModal();};home.after(a);});";
 
     private OtherGames() {}
 

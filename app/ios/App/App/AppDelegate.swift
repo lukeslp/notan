@@ -148,10 +148,7 @@ class NotanBridgeViewController: CAPBridgeViewController {
             """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
     }
 
-    /// The page's "All games" link goes to the web index. In the app it becomes "More games",
-    /// which opens a sheet of my other games on the App Store (MoreGamesSheet, below): each
-    /// with its icon, name and subtitle, and Open when it is installed or Get when it is not.
-    /// The same link leads the menu's links.
+    /// Keep the native picker beside the web index, including when offline.
     private func linkOtherGames() {
         guard let content = webView?.configuration.userContentController else { return }
         content.add(MoreGamesRequest { [weak self] in self?.showMoreGames() }, name: "moreGames")
@@ -159,7 +156,7 @@ class NotanBridgeViewController: CAPBridgeViewController {
             (function () {
               function link() {
                 var a = document.createElement('a');
-                a.href = '#more-games'; a.textContent = 'More games';
+                a.href = '#more-games'; a.textContent = 'Apps';
                 a.setAttribute('role', 'button'); a.setAttribute('aria-haspopup', 'dialog');
                 a.addEventListener('click', function (e) {
                   e.preventDefault();
@@ -167,13 +164,8 @@ class NotanBridgeViewController: CAPBridgeViewController {
                 });
                 return a;
               }
-              document.querySelectorAll('.sheet-foot a').forEach(function (a) {
-                if (a.textContent.trim() === 'All games') a.replaceWith(link());
-              });
-              document.querySelectorAll('nav.menu-links').forEach(function (nav) {
-                var sep = document.createElement('span');
-                sep.className = 'menu-links-sep'; sep.setAttribute('aria-hidden', 'true'); sep.textContent = '\u{00B7}';
-                nav.prepend(link(), sep);
+              document.querySelectorAll('.game-links .games-home').forEach(function (home) {
+                home.after(link());
               });
             })();
             """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
