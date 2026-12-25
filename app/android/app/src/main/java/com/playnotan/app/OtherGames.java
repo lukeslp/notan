@@ -8,7 +8,7 @@ import android.net.Uri;
 import android.webkit.JavascriptInterface;
 
 /**
- * Apps opens an installed game or its download page. Package visibility is
+ * More games opens an installed game or its download page. Package visibility is
  * declared in the manifest. No requests are made when opening the picker.
  */
 final class OtherGames {
@@ -33,7 +33,7 @@ final class OtherGames {
     private static final String SCRIPT_BODY =
         "var games=GAMES;" +
         "var panel=document.createElement('dialog');panel.className='sheet';" +
-        "panel.setAttribute('aria-label','Apps');" +
+        "panel.setAttribute('aria-label','More games');" +
         "var list=document.createElement('div');list.className='sheet-body';panel.append(list);" +
         "var close=document.createElement('button');close.textContent='Close';close.style.minHeight='44px';" +
         "close.onclick=function(){panel.close();};list.append(close);" +
@@ -42,9 +42,9 @@ final class OtherGames {
         "a.addEventListener('click',function(e){e.preventDefault();MoreGames.open(g.slug);});list.append(a);});" +
         "document.body.append(panel);" +
         "document.querySelectorAll('.game-links .games-home').forEach(function(home){" +
-        "var a=document.createElement('a');a.href='#apps';a.textContent='Apps';" +
+        "var a=document.createElement('a');a.href='#more-games';a.className='games-home';a.textContent='More games';" +
         "a.setAttribute('role','button');a.setAttribute('aria-haspopup','dialog');" +
-        "a.onclick=function(e){e.preventDefault();panel.showModal();};home.after(a);});";
+        "a.onclick=function(e){e.preventDefault();panel.showModal();};home.replaceWith(a);});";
 
     private OtherGames() {}
 

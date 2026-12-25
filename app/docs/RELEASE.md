@@ -1,5 +1,11 @@
 # Release
 
+## Menu correction · 2026-12-25
+
+iOS 1.0.7 (14), Android 1.0.8 (13). More games opens the existing picker on iOS and Android.
+The picker replaces the web index in the leading slot. The website and
+Bluesky keep separate touch targets at the other end of the menu.
+
 ## Settings links · 2026-12-25
 
 iOS 1.0.7 (13), Android 1.0.7 (12). Open the games index,

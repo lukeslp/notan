@@ -148,7 +148,7 @@ class NotanBridgeViewController: CAPBridgeViewController {
             """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
     }
 
-    /// Keep the native picker beside the web index, including when offline.
+    /// Use the leading footer slot for the native picker, including when offline.
     private func linkOtherGames() {
         guard let content = webView?.configuration.userContentController else { return }
         content.add(MoreGamesRequest { [weak self] in self?.showMoreGames() }, name: "moreGames")
@@ -156,7 +156,8 @@ class NotanBridgeViewController: CAPBridgeViewController {
             (function () {
               function link() {
                 var a = document.createElement('a');
-                a.href = '#more-games'; a.textContent = 'Apps';
+                a.href = '#more-games'; a.textContent = 'More games';
+                a.className = 'games-home';
                 a.setAttribute('role', 'button'); a.setAttribute('aria-haspopup', 'dialog');
                 a.addEventListener('click', function (e) {
                   e.preventDefault();
@@ -165,7 +166,7 @@ class NotanBridgeViewController: CAPBridgeViewController {
                 return a;
               }
               document.querySelectorAll('.game-links .games-home').forEach(function (home) {
-                home.after(link());
+                if (home.getAttribute('href') !== '#more-games') home.replaceWith(link());
               });
             })();
             """, injectionTime: .atDocumentEnd, forMainFrameOnly: true))
