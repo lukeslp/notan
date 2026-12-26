@@ -1,0 +1,137 @@
+@font-face{font-family:Atkinson;src:url(atkinson-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url(atkinson-700.woff2) format("woff2");font-weight:700;font-display:swap}
+.mp-menu.mp-menu {
+  --mp-font: Atkinson, -apple-system, system-ui, sans-serif;
+  --mp-line: color-mix(in srgb,currentColor 23%,transparent);
+  --mp-sub: color-mix(in srgb,currentColor 75%,transparent);
+  --mp-pad: clamp(14px,4.6vw,22px);
+  font: 400 17px/1.4 var(--mp-font);
+  text-align:left;
+  letter-spacing:normal;
+  font-variant-numeric:tabular-nums;
+  box-sizing:border-box;
+  overscroll-behavior:contain;
+}
+.mp-menu.mp-menu :is(.sheet-head,.sheet-body,.sheet-in,.game-links,button,select,label,input,h2,h3,h4,summary,p,dl,li,.controls,.lesson-heading,.setting,.row,.setting-row,.quiet,.mp-toggle span,.access-row,.help-tabpanel,.help-tab,.help-lede,.instructions-text) {
+  font-family:var(--mp-font)!important;letter-spacing:normal!important;
+}
+.mp-menu :is(button,a,select,summary,input):focus-visible {outline:3px solid currentColor;outline-offset:-3px}
+dialog.mp-menu.mp-menu[open] {
+  display:flex;flex-direction:column;overflow:hidden;
+  width:min(464px,calc(100% - 24px));max-width:calc(100% - 24px);
+  max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  margin:auto;padding:0;border-radius:0;border:1px solid currentColor;
+}
+dialog.mp-menu.mp-menu .sheet-in {display:flex;flex-direction:column;overflow:hidden;min-height:0;padding:0;max-height:none}
+dialog.mp-menu.mp-menu .sheet-head {
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  min-height:58px;flex:none;position:static;padding:3px calc(var(--mp-pad) - 10px) 3px var(--mp-pad);
+  margin:0;border-bottom:1px solid currentColor;
+}
+.mp-menu.mp-menu :is(.sheet-head h2,#help-title,#menu-title) {
+  text-align:left;font-size:26px!important;font-weight:700;line-height:1.12;text-transform:none;
+}
+.mp-menu.mp-menu .sheet-head h2{margin:0;padding:0}
+.mp-menu.mp-menu .sheet-head button {width:44px;height:44px;display:grid;place-items:center;padding:0;margin:0}
+.mp-menu.mp-menu .sheet-head svg {width:24px;height:24px}
+dialog.mp-menu.mp-menu .sheet-body {
+  display:block;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;
+  flex:1 1 auto;padding:0 var(--mp-pad) 12px;scroll-padding:4px 0 12px;margin:0;
+  font-size:17px;line-height:1.4;text-align:left;
+}
+.mp-menu.mp-menu .game-links.game-links {
+  padding:4px calc(var(--mp-pad) - 8px) 4px var(--mp-pad);
+  font:700 17px/1.22 var(--mp-font);border-top:1px solid currentColor;
+  flex:none;margin:0;position:static;gap:0 8px;
+}
+.mp-menu.mp-menu .game-links.game-links a {font:inherit;min-height:44px;text-underline-offset:4px}
+.mp-menu.mp-menu .game-links.game-links .games-home{padding-left:0;margin-right:auto}
+.mp-menu.mp-menu .mp-section {
+  border:0;padding:0;margin:0;display:block;font-size:17px;
+}
+.mp-menu.mp-menu :is(.mp-section[hidden],.mp-section.mp-empty,.mp-rows[hidden]){display:none!important}
+.mp-menu.mp-menu .mp-section+.mp-section {border-top:1px solid var(--mp-line)}
+.mp-menu.mp-menu .mp-heading {
+  padding:0;margin:0;font:700 19px/1.25 var(--mp-font);text-transform:none;
+  color:inherit;background:none;border:0;opacity:1;position:static;text-align:left;
+}
+.mp-menu.mp-menu .mp-board>.mp-heading {padding:17px 0 4px}
+.mp-menu.mp-menu .mp-board {padding-bottom:12px}
+.mp-menu.mp-menu .mp-board+.mp-section{border-top:1px solid currentColor}
+.mp-menu.mp-menu .mp-toggle {
+  box-sizing:border-box;display:flex;justify-content:space-between;align-items:center;text-align:left;
+  min-height:55px;width:100%;max-width:none;height:auto;gap:10px;padding:10px 4px 10px 0;
+  background:none;border:0;margin:0;color:inherit;cursor:pointer;
+  font:inherit;white-space:normal;text-decoration:none;text-transform:none;
+}
+.mp-menu.mp-menu .mp-toggle::after {
+  content:"";width:9px;height:9px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;
+  transform:translateY(-2px) rotate(45deg);margin-left:4px;
+}
+.mp-menu.mp-menu .mp-toggle[aria-expanded=true]::after {transform:translateY(2px) rotate(225deg)}
+.mp-menu.mp-menu .mp-toggle .mp-state {font-size:16px;font-weight:400;margin-left:auto;color:var(--mp-sub);text-align:right}
+.mp-menu.mp-menu .mp-toggle:active {background:color-mix(in srgb,currentColor 8%,transparent)}
+.mp-menu.mp-menu .mp-rows {padding:0 0 13px}
+.mp-menu.mp-menu .mp-section :is(.row,.setting-row,.setting) {
+  min-height:48px;height:auto;margin:0;padding:2px 0;gap:8px;
+  font-size:17px;line-height:1.24;font-weight:400;border:0;
+}
+.mp-menu.mp-menu .mp-section :is(.row,.setting-row,.setting) :is(select,button,input:not([type=checkbox],[type=radio])),
+.mp-menu.mp-menu :is(.text-action,.lesson-nav button,.practice-controls button,.actions button,summary) {
+  min-height:44px;height:auto;font-size:16px;line-height:1.22;
+}
+.mp-menu.mp-menu .mp-section :is(button:not(.mp-toggle),select) {font-weight:700}
+.mp-menu.mp-menu .mp-section select {max-width:64%;text-overflow:ellipsis;min-width:0}
+.mp-menu.mp-menu .mp-section :is(.row,.setting-row,.setting) button:disabled {opacity:.53}
+.mp-menu.mp-menu .mp-section :is(.row,.setting-row,.setting) button:not(:disabled) {text-underline-offset:4px}
+.mp-menu.mp-menu :is(.quiet,.mp-rows p,.mp-board p,.save-note,.access-note,.session) {font-size:16px;line-height:1.35}
+.mp-menu.mp-menu .mp-rows p:not(:empty){margin:5px 0 8px}
+.mp-menu.mp-menu .sheet-body.mp-help {padding-top:16px;padding-bottom:22px}
+.mp-menu.mp-menu .mp-help :is(p,.controls,dl){font-size:17px;line-height:1.42}
+.mp-menu.mp-menu .mp-help p {margin:0 0 14px}
+.mp-menu.mp-menu .mp-help .mp-lead {font-size:19px;font-weight:700;line-height:1.34;margin-top:0}
+.mp-menu.mp-menu .mp-help .lesson {margin:18px 0;padding:16px 0 10px;border:0;border-block:1px solid var(--mp-line)}
+.mp-menu.mp-menu .mp-help .lesson-heading {font:700 19px/1.25 var(--mp-font);margin:0 0 6px}
+.mp-menu.mp-menu .mp-help .lesson-heading :last-child {font:400 16px/1.3 var(--mp-font);color:var(--mp-sub)}
+.mp-menu.mp-menu .mp-help :is(.controls,.lesson-nav){margin-top:12px}
+.mp-menu.mp-menu .mp-help summary {font-weight:700;font-size:18px;padding:10px 0}
+.mp-menu.mp-menu .mp-help :is(.text-action,.lesson-nav button,.practice-controls button){white-space:normal;padding:6px 10px}
+.mp-menu.mp-menu :is(.help-lede,.help-tabpanel p,.help-controls,.help-controls li,.instructions-text) {font-size:17px;line-height:1.35}
+.mp-menu.mp-menu .help-tab {font-size:16px;min-height:44px;font-weight:700}
+.mp-menu.mp-menu:is(.help-panel,.modal-content){width:min(442px,calc(100vw - 24px));max-width:100%;padding:var(--mp-pad);max-height:calc(100dvh - 32px);overflow:auto}
+.mp-menu.mp-menu .menu-links.game-links {padding-inline:0;margin-top:12px}
+.mp-menu.mp-menu .help-tabstack{height:auto!important;min-height:0!important}
+.mp-menu.mp-menu .help-tabpanel:not([hidden]){height:auto;position:static}
+@media(max-width:360px){
+  .mp-menu.mp-menu .mp-section :is(.row,.setting-row,.setting){font-size:16px}
+  .mp-menu.mp-menu .mp-help :is(.text-action,.lesson-nav button,.practice-controls button){padding:5px 6px}
+  .mp-menu.mp-menu .mp-section select{max-width:59%}
+  .mp-menu.mp-menu .help-tab {padding-inline:4px;font-size:15px}
+}
+/* Retire the old frame's compact heading rules even on ID-styled catalogs. */
+body .mp-menu.mp-menu .mp-section>h3.mp-heading {
+  display:block!important;font-size:19px!important;font-weight:700!important;
+  color:inherit!important;margin:0!important;line-height:1.25!important;
+}
+.mp-menu.mp-menu .mp-heading .mp-toggle{font-size:19px!important;font-weight:700!important;color:inherit}
+.mp-menu.mp-menu .mp-help .lesson-heading h3 {font-size:19px!important;font-weight:700!important}
+.mp-menu.mp-menu .mp-help :is(#lesson-count,.lesson-count){font-weight:400!important}
+.mp-menu.mp-menu .help-tabstack > .help-tabpanel[hidden] {display:none!important}
+.mp-menu.mp-menu .help-title-sub {display:none}
+.mp-menu.mp-menu .help-tabpanel {margin-bottom:14px}
+.mp-menu.mp-menu .help-done {margin-top:6px}
+.mp-menu.mp-menu:is(.help-panel,.modal-content) {border:1px solid currentColor;border-radius:0}
+.mp-menu.mp-menu .game-links .mp-home {margin-left:-9px}
+.mp-menu.mp-menu .game-links .mp-home svg {height:20px;width:20px}
+.mp-menu.mp-menu .game-links.game-links .mp-home+.games-home{margin-left:-5px}
+.mp-menu.mp-menu .mp-section .setting-row :is(span,legend,label),.mp-menu.mp-menu .stat-item,.mp-menu.mp-menu .modal-section-label{font-family:var(--mp-font)!important}
+.mp-menu.mp-menu .mp-section fieldset.setting-row{min-width:0;display:flex;align-items:center;flex-wrap:wrap}
+.mp-menu.mp-menu .mp-section fieldset.setting-row legend {float:left}
+.mp-menu.mp-menu .sheet-body details.bolt{padding:0;margin:0;border-top:1px solid var(--mp-line)}
+.mp-menu.mp-menu .sheet-body details.bolt summary{font-size:18px;font-weight:700}
+.mp-menu.mp-menu .sheet-body #settings-feedback:empty{min-height:0;margin:0;padding:0}
+.mp-menu.mp-menu .mp-rows :is(ol, .campaign-catalog) {margin-top:0}
+.mp-menu.mp-menu .mp-rows .access-row[hidden]{display:none!important}
+.mp-menu.mp-menu .mp-rows .access-row:not([hidden]) :is(select,button){max-width:56%}
+.mp-menu.mp-menu .mp-rows :is(select,input,button){min-width:0}
+.mp-menu.mp-menu .mp-rows :is(.row,.setting-row) {overflow-wrap:anywhere}

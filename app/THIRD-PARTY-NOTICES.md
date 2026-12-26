@@ -13,6 +13,12 @@ SIL Open Font License, Version 1.1. Full text:
 [licenses/IBM-Plex-OFL.txt](licenses/IBM-Plex-OFL.txt) (also shipped as
 `www/fonts/OFL.txt`). Source: <https://github.com/IBM/plex>.
 
+## Atkinson Hyperlegible
+
+Settings and Help use the regular and bold fonts in `native/`.
+Copyright 2020 Braille Institute of America, Inc.
+The [SIL Open Font License 1.1](native/OFL.txt) ships with the fonts in `www/`.
+
 ## Capacitor
 
 The native shells depend on Capacitor (`@capacitor/core`, `@capacitor/ios`,

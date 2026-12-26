@@ -1,5 +1,15 @@
 # Release
 
+## Settings and Help · 2026-12-26
+
+iOS 1.0.7 (15) is a local candidate. Build 14 remains in TestFlight.
+The native export uses the same menu and fonts as Slant. Notan keeps its
+Text size control and interactive lessons. The Android version is unchanged.
+
+Before shipping, open Settings and Help on a small phone. Check that More
+games opens the picker from both. Set Text size to 150%, expand Access,
+then try the practice row and finish all three lessons.
+
 ## Menu correction · 2026-12-25
 
 iOS 1.0.7 (14), Android 1.0.8 (13). More games opens the existing picker on iOS and Android.
@@ -23,11 +33,11 @@ steps in [PUBLISH-AFTER-SIGNING.md](PUBLISH-AFTER-SIGNING.md).
 | App Store name | `Notan` |
 | Home-screen name | `Notan` |
 | iOS bundle id / Android application id | `com.playnotan.app` |
-| iOS source version | `1.0.4 (10)` |
-| Android source version | `1.0.3 (8)` |
+| iOS source version | Read `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in [the Xcode project](../ios/App/App.xcodeproj/project.pbxproj) |
+| Android source version | Read `versionName` and `versionCode` in [the app module](../android/app/build.gradle) |
 
-The versions above come from `ios/App/App.xcodeproj/project.pbxproj` and
-`android/app/build.gradle`. An App Store Connect record already exists.
+Use the Release configuration for iOS. Check both source versions again
+after any build number change. An App Store Connect record already exists.
 Check the store consoles for publication status and previously uploaded
 build numbers before preparing another upload.
 

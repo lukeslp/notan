@@ -23,8 +23,8 @@ native shell in `app/` separate when updating those files.
 | Repository | `lukeslp/notan`, this folder (`app/`) |
 | Game source | The repository root, synced from game-riffs `notan/` |
 | iOS bundle id / Android application id | `com.playnotan.app`, permanent after the first upload |
-| iOS source version | 1.0.4, build 10 (`ios/App/App.xcodeproj/project.pbxproj`) |
-| Android source version | 1.0.3, versionCode 8 (`android/app/build.gradle`) |
+| iOS source version | `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in [the Xcode project](ios/App/App.xcodeproj/project.pbxproj) |
+| Android source version | `versionName` and `versionCode` in [the app module](android/app/build.gradle) |
 | App Store Connect | Existing Notan record; confirm the selected version and build before uploading |
 | Google Play title | `Notan: Nonogram` |
 | Android backup | Off; progress stays on the device |
@@ -38,7 +38,7 @@ iOS uses automatic signing; select the appropriate development team in Xcode.
 |---|---|
 | `www/` | The game. Generated locally and ignored by Git: **do not hand-edit** |
 | `WWW_SOURCE.txt` | Generated, ignored manifest: source commit and per-file checksums |
-| `scripts/export-www.py` | The only writer of `www/`; lists its three deliberate changes |
+| `scripts/export-www.py` | The only writer of `www/`; lists the native changes |
 | `capacitor.config.js` | Capacitor config (`.js`, not `.ts`, as in Hexsweeper) |
 | `ios/` | Xcode project, automatic signing, `PrivacyInfo.xcprivacy` |
 | `android/` | Capacitor Android project, API 24–36, no permissions |
@@ -51,8 +51,8 @@ iOS uses automatic signing; select the appropriate development team in Xcode.
 
 ### What `export-www.py` changes
 
-The payload is the files listed in the game's `runtime.json`, unchanged
-except for three edits, each asserted so a moved target fails the export:
+The exporter starts with the files listed in the game's `runtime.json` and
+makes these changes for the native apps.
 
 1. The GoatCounter `<script>` is removed. The app sends nothing.
 2. A Content-Security-Policy `<meta>` limits fetches, sockets, scripts,
@@ -62,9 +62,10 @@ except for three edits, each asserted so a moved target fails the export:
 3. Quick play's **Share blank** link points at `https://playnotan.com/`
    instead of the WebView's own origin, which nobody else could open.
 
-These are better made in the game source eventually (a `native` flag the
-page reads), as Hexsweeper's exporter does in its own source. Until then
-they live here so game-riffs stays untouched.
+4. Settings and Help use the shared menu and Atkinson fonts from `native/`.
+   The menu runs after `controls.js` so Access has its own section.
+   `notan-menu.css` applies the game's Text size setting. The native shells
+   replace the More games link with the offline picker.
 
 ### Native behavior
 

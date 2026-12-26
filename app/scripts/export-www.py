@@ -16,6 +16,8 @@ the target fails loudly instead of shipping a half-applied payload:
 4. Points Quick play's "Share blank" link at https://playnotan.com/ instead of
    the WebView's own origin (capacitor://localhost or https://localhost),
    which nobody else could open.
+5. Adds the native footer and the shared Settings and Help files. The
+   controls script adds Access rows before the menu groups them.
 
 Usage (from app/):
     python3 scripts/export-www.py                 # source = repository root, writes www/ + WWW_SOURCE.txt
@@ -36,6 +38,7 @@ from pathlib import Path
 
 APP_DIR = Path(__file__).resolve().parent.parent
 REPO_ROOT = APP_DIR.parent
+MENU_FILES = ("menu.css", "notan-menu.css", "menu.js", "atkinson-400.woff2", "atkinson-700.woff2", "OFL.txt")
 
 ANALYTICS = re.compile(r'^<script data-goatcounter="[^"]*" async src="https://stats\.dr\.eamer\.dev/count\.js"></script>\n', re.M)
 CHARSET = '<meta charset="utf-8">\n'
@@ -76,6 +79,12 @@ def export(source: Path, out: Path) -> list[str]:
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dest)
 
+    for name in MENU_FILES:
+        if (out / name).exists():
+            die(f"native menu file conflicts with game asset: {name}")
+        shutil.copyfile(APP_DIR / "native" / name, out / name)
+        files.append(name)
+
     index = out / "index.html"
     html = index.read_text()
     if len(ANALYTICS.findall(html)) != 1:
@@ -100,6 +109,11 @@ def export(source: Path, out: Path) -> list[str]:
     html, count = re.subn(r'<(footer|div) class="sheet-foot"><a [^>]+>All games</a> · <a [^>]+>lukesteuber.com</a></\1>', footer, html)
     if count != 2:
         raise ValueError(f"Expected Settings and Help footer links, got {count}")
+    # Defer after controls.js so the Access controls are in place before setup.
+    menu = ('<link rel="stylesheet" href="./menu.css">'
+            '<link rel="stylesheet" href="./notan-menu.css">'
+            '<script defer src="./menu.js" data-platform="app"></script>')
+    html = replace_once(html, "</body>", menu + "\n</body>", "index.html </body>")
     index.write_text(html)
 
     game = out / "notan.js"
@@ -127,7 +141,7 @@ def record(source: Path, out: Path) -> None:
         "# Regenerate from app/ at the source commit below:",
         "#   python3 scripts/export-www.py",
         "# scripts/smoke.sh verifies these checksums; scripts/export-www.py lists",
-        "# the three deliberate differences from the web game.",
+        "# the deliberate differences from the web game.",
         "",
         "source_repo     https://github.com/lukeslp/notan",
         f"source_commit   {commit}",

@@ -1,0 +1,22 @@
+/* Access has its own section now. Drop the old divider inside Display. */
+#settings.mp-menu h3.access-group {
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Keep Notan's Text size preference when the shared menu sets pixel sizes. */
+:is(#settings, #help).mp-menu .sheet-head h2 {
+  font-size: calc(26px * var(--zoom)) !important;
+}
+dialog.mp-menu.mp-menu :is(.mp-section > h3.mp-heading, .mp-heading .mp-toggle,
+                           .mp-help .mp-lead, .lesson-heading h3) {
+  font-size: calc(19px * var(--zoom)) !important;
+}
+dialog.mp-menu.mp-menu :is(.mp-section .setting-row, .mp-help p, .mp-help .controls,
+                           .game-links.game-links) {
+  font-size: calc(17px * var(--zoom));
+}
+dialog.mp-menu.mp-menu :is(.mp-section .setting-row :is(button, select),
+                           .text-action, .mp-toggle .mp-state, #lesson-count) {
+  font-size: calc(16px * var(--zoom));
+}
