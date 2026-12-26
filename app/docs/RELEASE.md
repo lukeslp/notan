@@ -2,11 +2,11 @@
 
 ## Settings and Help · 2026-12-26
 
-iOS 1.0.7 (15) is a local candidate. Build 14 remains in TestFlight.
-The native export uses the same menu and fonts as Slant. Notan keeps its
+iOS 1.0.7 (15) uses the same menu and fonts as Slant. Notan keeps its
 Text size control and interactive lessons. The Android version is unchanged.
+The 25 files in the source manifest matched the signed iOS build.
 
-Before shipping, open Settings and Help on a small phone. Check that More
+To check the menu, open Settings and Help on a small phone. Check that More
 games opens the picker from both. Set Text size to 150%, expand Access,
 then try the practice row and finish all three lessons.
 
