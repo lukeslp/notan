@@ -133,7 +133,7 @@ def record(source: Path, out: Path) -> None:
         f"source_commit   {commit}",
     ]
     if upstream:
-        lines.append(f"upstream        https://github.com/lukeslp/game-riffs notan/ at {upstream.group(1)}")
+        lines.append(f"upstream        lukeslp/game-riffs notan/ at {upstream.group(1)}")
     lines.append("")
     for path in sorted(p for p in out.rglob("*") if p.is_file()):
         digest = hashlib.sha256(path.read_bytes()).hexdigest()

@@ -10,11 +10,10 @@ The app opens straight onto the board, exactly like the web game: level 1 on
 a first launch, otherwise wherever the saved game left off. Nothing opens by
 itself. How to play, Levels and Settings are the game's own sheets.
 
-## Syncs from game-riffs
+## Game source
 
-`tools/publish-notan-source.sh` in game-riffs copies `notan/` here with
-`rsync -a --delete`; since game-riffs PR 143 it excludes `/app`, so syncs
-leave this folder alone. Keep that exclude.
+Build from the checked-in game at the root of this repository. Keep the
+native shell in `app/` separate when updating those files.
 
 ## Identity and source versions
 
@@ -98,7 +97,7 @@ they live here so game-riffs stays untouched.
 ## Updating the game
 
 ```bash
-# after game-riffs has synced a new notan/ into the repository root
+# Start at the root of a clean checkout.
 cd app
 python3 scripts/export-www.py          # rewrites www/ and WWW_SOURCE.txt
 scripts/smoke.sh --with-source ..      # regenerate, verify and sync both platforms
